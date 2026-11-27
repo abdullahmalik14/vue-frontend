@@ -3,7 +3,7 @@
     <label v-if="label" class="block text-sm mb-2" :class="labelClass">
       {{ label }}
     </label>
-    <div class="space-y-2">
+    <div :class="optionsClass || 'space-y-2'">
       <BaseRadio
         v-for="option in options"
         :key="option.value"
@@ -49,6 +49,11 @@ defineProps({
     default: "",
   },
   labelClass: {
+    type: String,
+    default: "",
+  },
+  /** Override options list spacing (e.g. CPR popup gap-4) */
+  optionsClass: {
     type: String,
     default: "",
   },

@@ -58,6 +58,13 @@ const radioThemes = {
     wrapper2Class: "flex flex-col gap-2",
     labelClass: "block",
   },
+  /** CPR EditRequirementsAndPricePopup — grey ring + green fill (Figma 14:179949) */
+  cpr: {
+    wrapper1Class: "flex flex-col gap-2",
+    wrapper2Class: "flex items-start gap-2",
+    labelClass:
+      "radio-label relative block cursor-pointer pl-9 text-base font-medium leading-6 text-[#0C111D] dark:text-[#e8e6e3]",
+  },
 };
 
 const props = defineProps({
@@ -190,6 +197,24 @@ const resolvedAttrs = computed(() =>
   background-color: #000;
 }
 .radio-label[data-radio-theme="createTag"]::after {
+  background-color: #07f468;
+}
+
+/* cpr — grey ring + green center (no black fill) */
+.radio-label[data-radio-theme="cpr"]::before {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-color: #667085;
+  background-color: transparent;
+}
+.peer:checked + .radio-label[data-radio-theme="cpr"]::before {
+  background-color: transparent;
+  border-color: #667085;
+}
+.radio-label[data-radio-theme="cpr"]::after {
+  left: 0.375rem;
+  width: 0.75rem;
+  height: 0.75rem;
   background-color: #07f468;
 }
 </style>

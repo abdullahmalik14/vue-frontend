@@ -12,7 +12,7 @@
       <div class="dashboard-toast-inner-wrapper flex gap-4 py-3 px-2 flex-1 min-w-0 min-h-0"
         :class="[variantConfig.bgClass, resolvedWrapperClass]">
         <div class="dashboard-toast-inner-container relative w-full flex gap-5"
-          :class="isSingleLineContent ? 'items-center' : 'items-start'">
+          :class="[resolvedInnerClass, isSingleLineContent ? 'items-center' : 'items-start']">
           <!-- Close button -->
           <button
             v-if="closable"
@@ -122,37 +122,52 @@
 
             <!-- Content -->
             <div class="flex flex-col flex-1 min-w-0 min-h-0 pr-[1.125rem] md:pr-0"
-              :class="isSingleLineContent ? 'justify-center' : ''">
-              <div v-if="title" class="flex flex-col gap-2" :class="hasDescription ? 'pb-2' : ''">
-                <div class="flex justify-between items-center pr-1" :class="hasDescription ? 'pt-1' : ''">
-                  <span v-if="title" class="toast-heading text-sm min-w-0 break-words whitespace-normal" :class="resolvedTitleClass">{{ title
-                  }}</span>
-                  <slot name="title" />
-                </div>
-              </div>
+              :class="[resolvedContentClass, isSingleLineContent || isInlineBody ? 'justify-center' : '']">
+              <!-- Inline: title + CTA on one row (Figma 14:179768) -->
               <div
-                v-if="hasBodyContent"
-                class="w-full"
-                :class="isStackBody
-                  ? 'flex flex-col gap-2 py-1'
-                  : ['flex gap-4', description ? 'justify-between items-center' : 'items-start']"
+                v-if="isInlineBody"
+                class="flex w-full min-w-0 items-center justify-between gap-4"
               >
-                <Paragraph
-                  v-if="description"
-                  theme="custom"
-                  no-wrap
-                  :add-class="resolvedDescriptionClass"
-                  :text="description"
-                />
-                <slot />
-
-                <a v-if="linkHref && linkLabel" :href="linkHref" class="flex gap-0.5 items-center"
-                  @click.prevent="onLink">
-                  <span class="toast-link text-xs font-medium whitespace-nowrap" :class="variantConfig.linkTextClass">{{
-                    linkLabel }}</span>
-                </a>
+                <span
+                  v-if="title"
+                  class="toast-heading text-sm min-w-0 break-words whitespace-nowrap font-semibold"
+                  :class="resolvedTitleClass"
+                >{{ title }}</span>
+                <slot name="title" />
                 <slot name="actions" />
               </div>
+              <template v-else>
+                <div v-if="title || $slots.title" class="flex flex-col gap-2" :class="hasDescription ? 'pb-2' : ''">
+                  <div class="flex justify-between items-center pr-1" :class="hasDescription ? 'pt-1' : ''">
+                    <span v-if="title" class="toast-heading text-sm min-w-0 break-words whitespace-normal" :class="resolvedTitleClass">{{ title
+                    }}</span>
+                    <slot name="title" />
+                  </div>
+                </div>
+                <div
+                  v-if="hasBodyContent"
+                  class="w-full"
+                  :class="isStackBody
+                    ? 'flex flex-col py-1'
+                    : ['flex gap-4', description ? 'justify-between items-center' : 'items-start']"
+                >
+                  <Paragraph
+                    v-if="description"
+                    theme="custom"
+                    no-wrap
+                    :add-class="resolvedDescriptionClass"
+                    :text="description"
+                  />
+                  <slot />
+
+                  <a v-if="linkHref && linkLabel" :href="linkHref" class="flex gap-0.5 items-center"
+                    @click.prevent="onLink">
+                    <span class="toast-link text-xs font-medium whitespace-nowrap" :class="variantConfig.linkTextClass">{{
+                      linkLabel }}</span>
+                  </a>
+                  <slot name="actions" />
+                </div>
+              </template>
             </div>
           </template>
         </div>
@@ -241,6 +256,54 @@ const notificationCardThemes = {
     iconClass: "h-[21px] w-[21px] object-contain",
     closeButtonClass: "absolute right-0 top-2 px-3 cursor-pointer",
     closeWrapperClass: "h-4 w-4 flex items-center justify-center",
+  },
+  /** CPR order header toast — Clips #id + received date (Figma 14:179811). */
+  cprOrderHeader: {
+    rootClass: "rounded-none !border-0 bg-[#D8F4FF]",
+    leftBorderClass: "!hidden",
+    wrapperClass: "!gap-0 !p-0 !items-stretch !bg-transparent",
+    innerClass: "!gap-0 !items-stretch",
+    contentClass: "!justify-center bg-[#F9FAFB] px-4 py-2 !pr-10",
+    bgClass: "!bg-transparent",
+    titleClass: "text-xs font-semibold leading-[18px] text-[#3320C6]",
+    descriptionClass:
+      "!text-xs !leading-[18px] !text-[#3320C6] !pr-0 [text-shadow:none]",
+    closeButtonClass:
+      "absolute right-4 top-1/2 -translate-y-1/2 px-0 cursor-pointer z-[1]",
+    closeWrapperClass: "h-6 w-6 flex items-center justify-center",
+  },
+  /** CPR order header toast — Kinks #id + received date (Figma 14:180982). */
+  cprOrderHeaderKinks: {
+    rootClass: "rounded-none !border-0",
+    leftBorderClass: "!hidden",
+    wrapperClass: "!gap-0 !p-0 !items-stretch !bg-transparent",
+    innerClass: "!gap-0 !items-stretch",
+    contentClass: "!justify-center bg-[#F9FAFB] px-4 py-2 !pr-10",
+    bgClass: "!bg-transparent",
+    titleClass: "text-xs font-semibold leading-[18px] text-[#FF6C5A]",
+    descriptionClass:
+      "!text-xs !leading-[18px] !text-[#FF6C5A] !pr-0 [text-shadow:none]",
+    closeButtonClass:
+      "absolute right-4 top-1/2 -translate-y-1/2 px-0 cursor-pointer z-[1]",
+    closeWrapperClass: "h-6 w-6 flex items-center justify-center",
+  },
+  /** CPR in-order warning/error card — no close, footer status via slot. */
+  cprOrderAlert: {
+    rootClass: "!border-0",
+    wrapperClass: "!gap-4 !px-2 !pt-3 !pb-4",
+    bodyLayout: "stack",
+    closeButtonClass: "absolute right-0 top-2 px-3 cursor-pointer",
+  },
+  /** CPR single-line toast (e.g. successfully upload) — title + CTA inline (Figma 14:179768). */
+  cprOrderInline: {
+    rootClass: "!border-0",
+    leftBorderClass: "bg-[#2ED3B7] z-[1]",
+    wrapperClass: "!gap-4 !px-2 !py-3 !items-center",
+    innerClass: "!items-center !gap-4",
+    contentClass: "!pr-0 !justify-center",
+    bodyLayout: "inline",
+    titleClass: "text-sm font-semibold leading-5 text-[#107569]",
+    closeButtonClass: "absolute right-0 top-2 px-3 cursor-pointer",
   },
   /** Merch publish — in pre-order period banner (notice + stop CTA). */
   merchPreorderNotice: {
@@ -361,6 +424,7 @@ const themeBundle = computed(() => notificationCardThemes[props.theme] || null);
 const isTipLimitBody = computed(() => themeBundle.value?.bodyLayout === "tipLimit");
 const isTipSuccessIcon = computed(() => themeBundle.value?.iconPreset === "tipAvatar");
 const isStackBody = computed(() => themeBundle.value?.bodyLayout === "stack");
+const isInlineBody = computed(() => themeBundle.value?.bodyLayout === "inline");
 
 const showIconComputed = computed(() => {
   if (props.showIcon === false) return false;
@@ -407,6 +471,8 @@ const resolvedIconClass = computed(
   () => themeBundle.value?.iconClass || "h-7 w-7",
 );
 const resolvedWrapperClass = computed(() => themeBundle.value?.wrapperClass || "");
+const resolvedInnerClass = computed(() => themeBundle.value?.innerClass || "");
+const resolvedContentClass = computed(() => themeBundle.value?.contentClass || "");
 const resolvedCloseButtonClass = computed(() => {
   if (themeBundle.value?.closeButtonClass) return themeBundle.value.closeButtonClass;
   return "absolute right-0 top-2 px-3 cursor-pointer";
@@ -436,26 +502,27 @@ const tipAvatarStyle = computed(() => {
 
 const palettes = {
   notice: {
-    left: "bg-[#22CCEE]",
-    bg: "[background:linear-gradient(0deg,rgba(255,255,255,0.9),rgba(255,255,255))] before:absolute before:content-[''] before:top-0 before:left-0 before:w-full before:h-full before:bg-gradient-to-r before:from-[rgba(46,211,183,0.15)] before:to-[rgba(255,255,255,0.9)] relative",
+    left: "bg-[#22CCEE] z-[1]",
+    bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(34,204,238,0.15)_0,rgba(34,204,238,0.15)_100%),rgba(255,255,255,0.9)]",
     title: "text-[#088AB2] font-semibold",
-    description: "text-[#0F172A]",
+    description: "text-black",
     link: "text-[#22CCEE] ",
     iconBg: "bg-[rgba(34,204,238,0.1)]",
     iconStroke: "stroke-[#22CCEE] text-[#22CCEE]",
     badgeBg: "bg-[#22CCEE]",
   },
   alert: {
-    left: "bg-[#FDB022]",
+    left: "bg-[#FDB022] z-[1]",
     bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(253,176,34,0.15)_0,rgba(253,176,34,0.15)_100%),rgba(255,255,255,0.9)] ",
     title: "text-[#B54708] font-semibold",
-    description: "text-[#0F172A]",
+    description: "text-black",
     link: "text-[#FDB022]",
     iconBg: "bg-[rgba(253,176,34,0.15)]",
     iconStroke: "stroke-[#FDB022] text-[#FDB022]",
+    badgeBg: "bg-[#FDB022]",
   },
   success: {
-    left: "bg-[#07f468]",
+    left: "bg-[#07f468] z-[1]",
     bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(7,244,104,0.15)_0,rgba(7,244,104,0.15)_100%),rgba(255,255,255,0.9)]",
     title: "text-[#07f468] ",
     description: "text-[#0F172A]",
@@ -464,34 +531,37 @@ const palettes = {
     iconStroke: " text-[#07f468]",
   },
   "success-teal": {
-    left: "bg-teal-400",
-    bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(45,212,191,0.15)_0,rgba(45,212,191,0.15)_100%),rgba(255,255,255,0.9)]",
-    title: "text-teal-700 font-semibold",
-    description: "text-[#0F172A]",
-    link: "text-teal-400",
-    iconBg: "bg-teal-400/10",
-    iconStroke: "text-teal-400 stroke-teal-400",
+    left: "bg-[#2ED3B7] z-[1]",
+    bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(46,211,183,0.15)_0,rgba(46,211,183,0.15)_100%),rgba(255,255,255,0.9)]",
+    title: "text-[#107569] font-semibold",
+    description: "text-black",
+    link: "text-[#107569]",
+    iconBg: "bg-[rgba(46,211,183,0.1)]",
+    iconStroke: "text-[#2ED3B7] stroke-[#2ED3B7]",
+    badgeBg: "bg-[#2ED3B7]",
   },
   error: {
-    left: "bg-[#FF4405] ",
+    left: "bg-[#FF4405] z-[1]",
     bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(255,68,5,0.12)_0,rgba(255,68,5,0.12)_100%),rgba(255,255,255,0.9)] ",
-    title: "text-[#FF4405] ",
-    description: "text-[#0F172A]",
+    title: "text-[#97180C] font-semibold",
+    description: "text-black",
     link: "text-[#FF4405] ",
     iconBg: "bg-[rgba(255,68,5,0.12)]",
     iconStroke: "stroke-[#FF4405] text-[#FF4405]",
+    badgeBg: "bg-[#FF4405]",
   },
   warning: {
-    left: "bg-[#FF4405] ",
+    left: "bg-[#FF4405] z-[1]",
     bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(255,68,5,0.10)_0,rgba(255,68,5,0.10)_100%),rgba(255,255,255,0.9)] ",
-    title: "text-[#FF4405] ",
-    description: "text-[#0F172A]",
-    link: "text-[#FF4405] ",
+    title: "text-[#97180C] font-semibold",
+    description: "text-black",
+    link: "text-[#BC1B06] ",
     iconBg: "bg-[rgba(255,68,5,0.10)]",
     iconStroke: " text-[#FF4405]",
+    badgeBg: "bg-[#FF4405]",
   },
   info: {
-    left: "bg-[#3B82F6]",
+    left: "bg-[#3B82F6] z-[1]",
     bg: "[background:linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.9)_100%),linear-gradient(0deg,rgba(59,130,246,0.12)_0,rgba(59,130,246,0.12)_100%),rgba(255,255,255,0.9)] ",
     title: "text-[#3B82F6]",
     description: "text-[#0F172A]",
@@ -500,7 +570,7 @@ const palettes = {
     iconStroke: "stroke-[#3B82F6] text-[#3B82F6]",
   },
   "limit-exceeded": {
-    left: "bg-[#FF4405]",
+    left: "bg-[#FF4405] z-[1]",
     bg: " bg-[#242424] [background:linear-gradient(0deg,rgba(255,68,5,0.3),rgba(255,68,5,0.3)),linear-gradient(90deg,rgba(0,0,0,0)0%,rgba(0,0,0,0.9)100%)] before:absolute before:content-[''] before:top-0 before:left-0 before:w-full before:h-full before:bg-[linear-gradient(90deg,rgba(0,0,0,0)0%,rgba(0,0,0,0.9)100%)]",
     title: "text-[#FF4405] text-sm font-semibold",
     description: "text-[#F2F4F7]",

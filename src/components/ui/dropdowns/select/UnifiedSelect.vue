@@ -79,15 +79,52 @@
 
         <!-- Single select or empty multi-select -->
         <template v-else>
-          <span 
+          <!-- Dashboard rich trigger (icon + title + description) -->
+          <div
+            v-if="variant === 'dashboard' && selectedOption && (selectedOption.icon || selectedOption.description)"
+            class="flex min-w-0 flex-1 items-center gap-2 pr-8 text-left"
+          >
+            <img
+              v-if="selectedOption.icon"
+              :src="selectedOption.icon"
+              alt=""
+              class="size-6 shrink-0"
+            />
+            <div class="flex min-w-0 flex-col">
+              <span class="text-base font-semibold leading-6 text-[#0C111D] capitalize dark:text-[#dbd8d3]">
+                {{ displayText }}
+              </span>
+              <span
+                v-if="selectedOption.description"
+                class="text-sm font-normal leading-5 text-[#667085] dark:text-[#9e9589]"
+              >
+                {{ selectedOption.description }}
+              </span>
+            </div>
+          </div>
+          <span
+            v-else
             class="block truncate text-left flex-grow"
-            :class="variant === 'dashboard' ? 'text-base text-[#0C111D] capitalize text-balance dark:text-[#dbd8d3]' : ''"
+            :class="[
+              variant === 'dashboard' ? 'text-base text-[#0C111D] capitalize text-balance dark:text-[#dbd8d3]' : '',
+              variant === 'cprDecline' ? 'text-base text-[#0C111D] dark:text-[#dbd8d3]' : '',
+              variant === 'dashboard' && selectedOption?.price ? 'pr-20' : '',
+            ]"
           >
             {{ displayText }}
           </span>
-          <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+          <span
+            class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3"
+            :class="variant === 'dashboard' && selectedOption?.price ? 'gap-0' : ''"
+          >
+            <span
+              v-if="variant === 'dashboard' && selectedOption?.price"
+              class="shrink-0 text-base leading-6 text-[#344054] dark:text-[#bdb8af]"
+            >
+              {{ selectedOption.price }}
+            </span>
             <svg
-              v-if="variant !== 'dashboard'"
+              v-if="variant !== 'dashboard' && variant !== 'cprDecline'"
               class="h-5 w-5 text-gray-400 transition-transform duration-200"
               :class="{ 'rotate-180': isOpen }"
               viewBox="0 0 20 20"
@@ -101,7 +138,7 @@
             </svg>
             <!-- Dashboard Chevron -->
             <img 
-              v-else
+              v-else-if="variant === 'dashboard' || variant === 'cprDecline'"
               class="select-arrow h-5 w-5 transition-transform duration-200 [filter:brightness(0)_saturate(100%)_invert(45%)_sepia(6%)_saturate(1597%)_hue-rotate(183deg)_brightness(91%)_contrast(76%)]"
               :class="{ 'rotate-180': isOpen }"
               src="https://i.ibb.co.com/jkt6FN7G/chevron-down.webp" 
@@ -444,16 +481,50 @@
               />
               <span class="flex-1">{{ getOptionLabel(option) }}</span>
             </div>
-            <!-- Regular text for single selection -->
-            <div v-else :class="variant === 'dashboard' ? 'option-inner-container flex flex-col flex-1 gap-1 px-4 py-2.5 md:items-start md:py-4' : ''">
-              <span 
-                :class="variant === 'dashboard' ? 'text-base font-medium text-[#344054] capitalize text-balance group-[.selected]:font-semibold dark:text-[#bdb8af]' : ''"
+            <!-- CPR decline reason list (Figma 14:177457) -->
+            <div
+              v-else-if="variant === 'cprDecline'"
+              class="w-full px-2.5 py-2"
+            >
+              <span
+                :class="isSelected(option)
+                  ? 'text-sm font-semibold leading-5 text-[#344054] dark:text-[#bdb8af]'
+                  : 'text-sm font-medium leading-5 text-[#344054] dark:text-[#bdb8af]'"
               >
                 {{ getOptionLabel(option) }}
               </span>
-              <p v-if="variant === 'dashboard' && option.description" class="text-xs leading-normal text-[#667085] dark:text-[#9e9589]">
-                {{ option.description }}
-              </p>
+            </div>
+            <!-- Regular text for single selection -->
+            <div
+              v-else
+              :class="variant === 'dashboard'
+                ? (option.icon
+                  ? 'option-inner-container flex flex-1 items-center gap-2 px-2 py-2 md:items-center'
+                  : 'option-inner-container flex flex-col flex-1 gap-1 px-4 py-2.5 md:items-start md:py-4')
+                : ''"
+            >
+              <img
+                v-if="variant === 'dashboard' && option.icon"
+                :src="option.icon"
+                alt=""
+                class="size-6 shrink-0"
+              />
+              <div :class="variant === 'dashboard' && option.icon ? 'flex min-w-0 flex-col' : 'contents'">
+                <span 
+                  :class="variant === 'dashboard' ? 'text-base font-medium text-[#344054] capitalize text-balance group-[.selected]:font-semibold dark:text-[#bdb8af]' : ''"
+                >
+                  {{ getOptionLabel(option) }}
+                </span>
+                <p v-if="variant === 'dashboard' && option.description" class="text-xs leading-normal text-[#667085] dark:text-[#9e9589]">
+                  {{ option.description }}
+                </p>
+              </div>
+              <span
+                v-if="variant === 'dashboard' && option.price"
+                class="ml-auto shrink-0 text-sm font-medium leading-5 tracking-[0.3px] text-[#0c111d] dark:text-[#dbd8d3]"
+              >
+                {{ option.price }}
+              </span>
             </div>
           </div>
         </div>
@@ -488,8 +559,8 @@ const props = defineProps({
   },
   variant: {
     type: String,
-    default: 'list', // 'list', 'cards', 'users', 'themed', 'color-picker', or 'dashboard'
-    validator: (value) => ['list', 'cards', 'users', 'themed', 'color-picker', 'dashboard'].includes(value)
+    default: 'list', // 'list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', or 'cprDecline'
+    validator: (value) => ['list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', 'cprDecline'].includes(value)
   },
   name: {
     type: String,
@@ -550,6 +621,11 @@ const props = defineProps({
   externalSearchQuery: {
     type: String,
     default: null
+  },
+  /** Extra classes appended to the trigger button (e.g. CPR tracking select). */
+  buttonClass: {
+    type: String,
+    default: ''
   }
 })
 
@@ -619,7 +695,7 @@ const buttonClasses = computed(() => {
     'relative w-full cursor-pointer text-left transition-all duration-300'
   ]
 
-  if (props.variant === 'dashboard') {
+  if (props.variant === 'dashboard' || props.variant === 'cprDecline') {
     baseClasses.push(
       'h-12 flex items-center gap-2 py-2 px-3.5 border-b border-[#D0D5DD] bg-white/50 shadow-[0_1px_2px_0_#1018280D] dark:bg-[#181a1b]/50 dark:border-[#4a5568] rounded-none md:rounded-[0.3125rem]'
     )
@@ -636,7 +712,7 @@ const buttonClasses = computed(() => {
   // Custom styling for themed variant
   if (props.variant === 'themed' && props.customTheme.button) {
     baseClasses.push(props.customTheme.button.classes || '')
-  } else if (props.variant !== 'dashboard') {
+  } else if (props.variant !== 'dashboard' && props.variant !== 'cprDecline') {
     // Default styling for other variants
     baseClasses.push(
       'border-gray-300 bg-white',
@@ -650,8 +726,12 @@ const buttonClasses = computed(() => {
   }
 
   const result = [...baseClasses]
-  if (props.variant !== 'dashboard') {
+  if (props.variant !== 'dashboard' && props.variant !== 'cprDecline') {
     result.push(sizeClasses[props.size])
+  }
+
+  if (props.buttonClass) {
+    result.push(props.buttonClass)
   }
 
   return result
@@ -670,7 +750,11 @@ const dropdownClasses = computed(() => {
     props.variant === 'color-picker' ? 'w-18 right-0' : 'w-full'
   ]
 
-  if (props.variant === 'dashboard') {
+  if (props.variant === 'cprDecline') {
+    classes.push(
+      'z-50 mt-1 rounded-lg border-0 bg-[rgba(255,255,255,0.9)] backdrop-blur-[12.5px] shadow-[0px_-2px_2px_rgba(0,0,0,0.1)] dark:bg-[#181a1b]/90',
+    )
+  } else if (props.variant === 'dashboard') {
     classes.push('rounded-[0.125rem] border border-[rgba(186,188,203,0.5)] bg-white dark:border-[rgba(61,71,73,0.5)] dark:bg-[#181a1b]')
   } else {
     classes.push('bg-white rounded-lg border border-gray-200')
@@ -694,6 +778,7 @@ const optionsContainerClasses = computed(() => {
     props.variant === 'cards' ? 'max-h-64' :
     props.variant === 'themed' ? 'max-h-80' :
     props.variant === 'dashboard' ? 'max-h-40' :
+    props.variant === 'cprDecline' ? 'max-h-none' :
     'max-h-52'
   )
 
@@ -712,6 +797,8 @@ const optionsContainerClasses = computed(() => {
     classes.push('p-3')
   } else if (props.variant === 'themed') {
     classes.push('bg-transparent pb-2')
+  } else if (props.variant === 'cprDecline') {
+    classes.push('py-1')
   }
 
   return classes
@@ -731,7 +818,14 @@ const cardClasses = (option) => [
 const listItemClasses = (option) => {
   const classes = ['cursor-pointer select-none relative transition-colors duration-150']
 
-  if (props.variant === 'dashboard') {
+  if (props.variant === 'cprDecline') {
+    classes.push('flex w-full items-center py-px')
+    if (isSelected(option)) {
+      classes.push('bg-[#EAECF0] dark:bg-[#2a2d30]')
+    } else {
+      classes.push('hover:bg-gray-50 dark:hover:bg-[#181a1b]/50')
+    }
+  } else if (props.variant === 'dashboard') {
     classes.push('flex items-center justify-center gap-[0.625rem] p-[0.75rem] dark:hover:bg-[#181a1b]')
     if (isSelected(option)) {
       classes.push('bg-gray-50 dark:bg-[#181a1b]/80')

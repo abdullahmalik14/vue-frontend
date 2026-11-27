@@ -1,0 +1,42 @@
+{
+  "id": "cpr_1",
+  "creator_id": "creator_9",
+  "accept_requests": true,
+  "currency": "USD",
+  "kinks": {
+    "requirements": "I sold fresh produce from my garden! Here is my seasonal collections: peachs/mangoes/orange",
+    "deadlines": [
+      { "label": "1 Week", "price": 30 },
+      { "label": "2 Week", "price": 20 },
+      { "label": "3 Week", "price": 10 },
+      { "label": "4 Week", "price": 0 }
+    ],
+    "additional_requests": [
+      { "label": "Peach 6pc", "price": 50 },
+      { "label": "Orange 6pc", "price": 20 },
+      { "label": "Mangoes 6pc", "price": 50 }
+    ]
+  },
+  "clips": {
+    "requirements": "Don't be afraid to ask about customs! Any and every video idea will be taken seriously to ensure you have the best experience!",
+    "deadlines": [
+      { "label": "1 Week", "price": 30 },
+      { "label": "2 Week", "price": 20 },
+      { "label": "3 Week", "price": 10 },
+      { "label": "4 Week", "price": 0 }
+    ],
+    "video_lengths": [
+      { "label": "5 minutes", "minutes": 5, "price": 5.99 },
+      { "label": "10 minutes", "minutes": 10, "price": 8.99 },
+      { "label": "30 minutes", "minutes": 30, "price": 20.99 },
+      { "label": "60 minutes", "minutes": 60, "price": 40.99 }
+    ],
+    "additional_requests": [
+      { "label": "Wear cosplay", "price": 50 },
+      { "label": "Wear socks", "price": 20 },
+      { "label": "Wear stockings", "price": 50 }
+    ]
+  },
+  "created_at": "2026-11-24T00:45:00Z",
+  "updated_at": "2026-11-24T03:30:00Z"
+}

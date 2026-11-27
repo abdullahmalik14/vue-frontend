@@ -478,6 +478,15 @@
     ]
   },
   {
+    "slug": "/dashboard/cpr-components",
+    "section": "dashboard-global",
+    "componentPath": "@/dev/components/CprComponents/CprComponentsPage.vue",
+    "requiresAuth": false,
+    "supportedRoles": [
+      "all"
+    ]
+  },
+  {
     "slug": "/dev/datepicker-showcase",
     "section": "dev",
     "componentPath": "@/components/forms/date-picker/DatePickerShowcase.vue",
