@@ -47,6 +47,9 @@ const props = defineProps({
   rowAttrs: { type: Function, default: null },
   alignDefault: { type: String, default: 'left' },
   skeleton: { type: Boolean, default: false },
+
+  /** Applied to the scrollable body when innerScroll is true (default hides native bar). */
+  bodyClass: { type: String, default: 'scrollbar-hide' },
 })
 
 const emit = defineEmits(['load-more','row-click','row-context','cell-click'])
@@ -60,8 +63,12 @@ const getVal = (row, key) => key ? row[key] : null
 
 /* CLASSES */
 const bp = computed(() => props.desktopBreakpoint || 'md')
-const showDesktopClass = computed(() => `${bp.value}:block block`)
-const showMobileClass  = computed(() => `${bp.value}:hidden block`)
+const showDesktopClass = computed(() =>
+  props.showMobile ? `hidden ${bp.value}:block` : 'block',
+)
+const showMobileClass = computed(() =>
+  props.showMobile ? `block ${bp.value}:hidden` : 'hidden',
+)
 const hasScrollArea = computed(() => props.innerScroll && !!props.maxHeight)
 const bodyStyle = computed(() =>
   (props.innerScroll && props.maxHeight)
@@ -225,6 +232,8 @@ watch(() => [props.infinite, props.threshold, props.innerScroll], async () => { 
 
 function onRowClick(row) { emit('row-click', row) }
 function onRowContext(e, row) { e?.preventDefault?.(); emit('row-context', row) }
+
+defineExpose({ bodyEl, containerEl })
 </script>
 
 <style scoped>
@@ -246,7 +255,12 @@ function onRowContext(e, row) { e?.preventDefault?.(); emit('row-context', row) 
           </template>
         </div>
 
-        <div ref="bodyEl" class="scroll-smooth scrollbar-hide" :style="bodyStyle">
+        <div
+          ref="bodyEl"
+          class="scroll-smooth"
+          :class="bodyClass"
+          :style="bodyStyle"
+        >
           <div v-if="columns && columns.length && !(stickyHeader && hasScrollArea)" :class="[theme.header, theme.headerRow]">
             <template v-for="col in columns" :key="'h-'+col.key">
               <div :class="[theme.headerCell, colClass(col)]">

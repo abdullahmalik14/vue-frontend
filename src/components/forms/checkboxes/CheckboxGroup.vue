@@ -153,6 +153,13 @@ export const checkboxGroupThemes = {
     checkboxClass:
       "m-0 border border-checkboxBorder [appearance:none] w-[0.75rem] h-[0.75rem] rounded bg-transparent relative cursor-pointer checked:bg-checkbox checked:border-checkbox checked:[&::after]:content-[''] checked:[&::after]:absolute checked:[&::after]:left-1/2 checked:[&::after]:top-1/2 checked:[&::after]:-translate-x-1/2 checked:[&::after]:-translate-y-1/2 checked:[&::after]:w-[0.25rem] checked:[&::after]:h-[0.5rem] checked:[&::after]:border checked:[&::after]:border-solid checked:[&::after]:border-white checked:[&::after]:border-r-[2px] checked:[&::after]:border-b-[2px] checked:[&::after]:border-t-0 checked:[&::after]:border-l-0 checked:[&::after]:rotate-45",
   },
+  /** CPR fan form preview — green tick on dark rows (Figma 14:175467). */
+  cprPreviewOption: {
+    checkboxClass:
+      "appearance-none border rounded-[4px] w-5 min-w-5 h-5 shrink-0 cursor-pointer outline-none box-border bg-transparent border-[#667085] checked:bg-[#07f468] checked:border-[#07f468] checked:relative checked:after:content-[''] checked:after:absolute checked:after:left-1/2 checked:after:top-1/2 checked:after:-translate-x-1/2 checked:after:-translate-y-[calc(50%+1px)] checked:after:w-[0.25rem] checked:after:h-[0.5rem] checked:after:border checked:after:border-solid checked:after:border-black checked:after:border-r-[2px] checked:after:border-b-[2px] checked:after:border-t-0 checked:after:border-l-0 checked:after:rotate-45",
+    labelClass: 'min-w-0 flex-1 text-base font-semibold leading-6 text-white',
+    wrapperClass: 'flex w-full items-center gap-2 py-2',
+  },
   /** Pink fill + centered white SVG tick. SubscriptionCard feature list (always checked, decorative). */
   subscriptionFeature: {
     checkboxClass:

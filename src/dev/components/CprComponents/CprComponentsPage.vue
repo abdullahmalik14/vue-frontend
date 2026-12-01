@@ -1555,7 +1555,248 @@
 
       <CprButtonsShowcase />
     </section>
+
+  <section class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold text-black dark:text-[#e8e6e3]">
+        Custom request settings
+      </h2>
+
+      <!-- Fan custom request form toggle (Figma 14:175321) -->
+      <CprCustomRequestSettingPanel layout="row">
+        <CheckboxSwitch
+          id="cpr-fan-custom-request-form"
+          v-model="allowFanCustomRequestForm"
+          theme="cprSettingToggle"
+          label=""
+        />
+        <div class="flex min-w-0 flex-col gap-2">
+          <p
+            class="text-xl font-semibold leading-[30px] text-[#0C111D] dark:text-[#dbd8d3]"
+          >
+            Let your fans send you custom request form
+          </p>
+          <p
+            class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]"
+          >
+            Your fans will be able to submit custom order form through your
+            Merch tab.
+          </p>
+        </div>
+      </CprCustomRequestSettingPanel>
+
+      <!-- Your forms (Figma 14:175326) -->
+      <CprCustomRequestSettingPanel layout="stack">
+        <p
+          class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]"
+        >
+          Your forms
+        </p>
+        <CprCustomRequestFormRow
+          title="Kinks - Physical Product"
+          :icon="`${cdn}/kinks-form-triangle.svg`"
+          thumbnail-class="bg-[#FEE8D6]"
+        />
+        <CprCustomRequestFormRow
+          title="Clips - Videos"
+          :icon="icons.film"
+          thumbnail-class="bg-[rgba(197,255,241,0.9)]"
+          :icon-class="CPR_FLOW_FIELD_ICON_CLASS.clips"
+        />
+      </CprCustomRequestSettingPanel>
+
+      <!-- Edit form — Kinks (Figma 14:175352+) -->
+      <p
+        class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]"
+      >
+        Edit Forms - Kinks
+      </p>
+
+      <QuillEditor
+        v-model="formEditDescription"
+        placeholder="Description..."
+      />
+
+      <div class="flex w-full flex-col gap-2">
+        <p
+          class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]"
+        >
+          Requirements
+        </p>
+        <p
+          class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]"
+        >
+          Requirements will be displayed as dropdown list in your request form,
+          you can set different price for different dropdown options being
+          selected.
+        </p>
+      </div>
+
+      <CprCustomRequestFormBlockPanel>
+        <p
+          class="w-full text-2xl font-semibold leading-8 text-[#344054] dark:text-[#bdb8af]"
+        >
+          Delivery time
+        </p>
+        <CprCustomRequestDeliveryPriceRow
+          v-model="deliveryWeek1Price"
+          label="1 Week"
+        />
+        <CprCustomRequestDeliveryPriceRow
+          v-model="deliveryWeek2Price"
+          label="2 Week"
+        />
+        <CprCustomRequestDeliveryPriceRow
+          v-model="deliveryWeek3Price"
+          label="3 Week"
+        />
+        <CprCustomRequestDeliveryPriceRow
+          v-model="deliveryWeek4Price"
+          label="4 Week"
+        />
+        <template #footer>
+          <DashboardPrimaryButton
+            theme="cprSettingsAddLink"
+            text="ADD OPTIONS"
+            :left-icon="icons.plusSquare"
+            :wrapper-overrides="toastBtnWrappers"
+          />
+        </template>
+      </CprCustomRequestFormBlockPanel>
+
+      <div class="flex w-full flex-col gap-2">
+        <p
+          class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]"
+        >
+          Additional Request
+        </p>
+        <p
+          class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]"
+        >
+          You can add special request and charge your fan extra fee when they
+          choose these options.
+        </p>
+      </div>
+
+      <CprCustomRequestFormBlockPanel>
+        <CprCustomRequestOptionRow
+          v-for="option in additionalOptions"
+          :key="option.id"
+          v-model:name="option.name"
+          v-model:price="option.price"
+        />
+        <template #footer>
+          <DashboardPrimaryButton
+            theme="cprSettingsAddLink"
+            text="ADD NEW"
+            :left-icon="icons.plusSquare"
+            :wrapper-overrides="toastBtnWrappers"
+          />
+        </template>
+      </CprCustomRequestFormBlockPanel>
+
+      <div class="flex w-full items-center gap-[26px] pt-4">
+        <DashboardPrimaryButton
+          theme="cprFormEditCancel"
+          text="CANCEL"
+          :wrapper-overrides="toastBtnWrappers"
+        />
+        <DashboardPrimaryButton
+          theme="cprFormEditSave"
+          text="SAVE"
+          :wrapper-overrides="toastBtnWrappers"
+        />
+      </div>
+
+      <CprCustomRequestFormPreview
+        v-model:flow="previewFlow"
+        v-model:description="previewFanDescription"
+        v-model:delivery="previewDelivery"
+        v-model:video-length="previewVideoLength"
+        :intro-text="previewFormIntro"
+        :delivery-options="previewDeliveryOptions"
+        :video-length-options="previewVideoLengthOptions"
+        :options="previewFormOptions"
+      />
+
+      <div class="flex w-full max-w-[531px] flex-col gap-4">
+        <div class="flex w-full gap-2 rounded bg-[rgba(34,34,34,0.9)] p-4">
+          <DashboardPrimaryButton
+            theme="cprFormPreviewFlowActive"
+            text="KINKS"
+            :left-icon="`${cdn}/kinks-form-triangle.svg`"
+            custom-class="!flex-1"
+            :wrapper-overrides="toastBtnWrappers"
+          />
+          <DashboardPrimaryButton
+            theme="cprFormPreviewFlowInactive"
+            text="CLIPS"
+            :left-icon="icons.filmClipsHeader"
+            custom-class="!flex-1"
+            :wrapper-overrides="toastBtnWrappers"
+          />
+        </div>
+
+        <div class="w-full rounded bg-[rgba(34,34,34,0.9)] p-4">
+          <DashboardTextInput
+            v-model="previewPieceDescription"
+            type="textarea"
+            text-area-rows="4"
+            placeholder="Describe to me your wildest fantasy..."
+            :wrapper-class="cprPreviewTextareaWrapper"
+            :input-class="cprPreviewTextareaInput"
+          />
+        </div>
+
+        <div class="w-full rounded bg-[rgba(34,34,34,0.9)] p-4">
+          <UnifiedSelect
+            v-model="previewPieceDelivery"
+            :options="previewDeliveryOptions"
+            variant="cprFormPreview"
+            name="cpr-preview-delivery-piece"
+            :button-class="cprPreviewSelectButton"
+          />
+        </div>
+
+        <div class="w-full rounded bg-[rgba(34,34,34,0.9)] p-4">
+          <UnifiedSelect
+            v-model="previewPieceVideoLength"
+            :options="previewVideoLengthOptions"
+            variant="cprFormPreview"
+            name="cpr-preview-video-piece"
+            :button-class="cprPreviewSelectButton"
+          />
+        </div>
+
+        <div
+          class="flex w-full flex-col gap-2 rounded bg-[rgba(34,34,34,0.9)] p-4"
+        >
+          <CheckboxGroup
+            v-for="(opt, i) in previewPieceCheckboxOptions"
+            :key="opt.id ?? i"
+            v-model="opt.checked"
+            theme="cprPreviewOption"
+          >
+            <template #label>
+              <span class="flex w-full items-center justify-between gap-2">
+                <span class="text-white">{{ opt.label }}</span>
+                <span class="text-[#07F468]">{{ opt.price }}</span>
+              </span>
+            </template>
+          </CheckboxGroup>
+        </div>
+      </div>
+
+      <!-- Blocked user list (Figma 14:183460 / mobile 14:172614) — UI only -->
+    </section>
   </div>
+  
+
+  <div class='p-4 md:p-8'>
+
+    <BlockUserPopup />
+  </div>
+
+
   </div>
 
 </template>
@@ -1580,16 +1821,32 @@ import BlockPopup from './BlockPopup.vue';
 import BlockCustomRequestResultPopup from './BlockCustomRequestResultPopup.vue';
 import BlockOnEverythingConfirmPopup from './BlockOnEverythingConfirmPopup.vue';
 import BlockOnEverythingResultPopup from './BlockOnEverythingResultPopup.vue';
+import BlockUserPopup from './BlockUserPopup.vue';
 import FileComplaintPopup from './FileComplaintPopup.vue';
 import CprButtonsShowcase from './CprButtonsShowcase.vue';
+import CprCustomRequestSettingPanel from './CprCustomRequestSettingPanel.vue';
+import CprCustomRequestFormRow from './CprCustomRequestFormRow.vue';
+import CprCustomRequestFormBlockPanel from './CprCustomRequestFormBlockPanel.vue';
+import CprCustomRequestDeliveryPriceRow from './CprCustomRequestDeliveryPriceRow.vue';
+import CprCustomRequestOptionRow from './CprCustomRequestOptionRow.vue';
+import CprCustomRequestFormPreview from './CprCustomRequestFormPreview.vue';
+import QuillEditor from '@/components/forms/inputs/QuillEditor.vue';
 import NotificationCard from '@/components/ui/card/dashboard/NotificationCard.vue';
+import CheckboxSwitch from '@/components/forms/checkboxes/CheckboxSwitch.vue';
+import { CPR_FLOW_FIELD_ICON_CLASS } from './cprFlowTheme.js';
+import {
+  CPR_PREVIEW_SELECT_BUTTON,
+  CPR_PREVIEW_TEXTAREA_INPUT,
+  CPR_PREVIEW_TEXTAREA_WRAPPER,
+} from './cprCustomRequestPreviewTheme.js';
+import CheckboxGroup from '@/components/forms/checkboxes/CheckboxGroup.vue';
 
 
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 import DashboardTextInput from '@/components/forms/inputs/DashboardTextInput.vue';
 import UnifiedSelect from '@/components/ui/dropdowns/select/UnifiedSelect.vue';
 import ThumbnailUploader from '@/components/media/uploader/parts/ThumbnailUploader.vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const toastBtnWrappers = [
   { target: 'wrapper1', addClass: '!contents' },
@@ -1697,7 +1954,88 @@ const icons = {
   acceptCheck: `${cdn}/accept-check.svg`,
   messageAlertSquare: `${cdn}/message-alert-square.svg`,
   messageAlertSquareWhite: `${cdn}/message-alert-square-white.svg`,
+  plusSquare: `${cdn}/plus-square-blue.svg`,
+  send: `${cdn}/send-01.svg`,
 };
+
+const allowFanCustomRequestForm = ref(false);
+
+const formEditDescription = ref(
+  '<p>I sold fresh produce from my garden! Here is my seasonal collections:</p><p>peachs/mangoes/orange</p>',
+);
+
+const deliveryWeek1Price = ref('30');
+const deliveryWeek2Price = ref('20');
+const deliveryWeek3Price = ref('10');
+const deliveryWeek4Price = ref('0');
+
+const additionalOptions = ref([
+  { id: 1, name: 'Peach 6pc', price: '50' },
+  { id: 2, name: 'Orange 6pc', price: '20' },
+  { id: 3, name: 'Mangoes 6pc', price: '50' },
+]);
+
+const previewFlow = ref('kinks');
+const previewFanDescription = ref('');
+const previewDelivery = ref('4w-free');
+const previewVideoLength = ref('5m-paid');
+
+const previewKinksIntro =
+  'I sold fresh produce from my garden! Here is my seasonal collections: peachs/mangoes/orange';
+const previewClipsIntro =
+  'Don’t be afraid to ask about customs! Any and every video idea will be taken seriously to ensure you have the best experience!';
+
+const previewDeliveryOptions = [
+  {
+    value: '4w-free',
+    label: '4 weeks',
+    price: 'Free',
+  },
+];
+
+const previewVideoLengthOptions = [
+  {
+    value: '5m-paid',
+    label: '5 minutes',
+    price: 'USD$ 5.99',
+  },
+];
+
+const previewKinksFormOptions = ref([
+  { id: 'peach', label: 'Peach 6pc', price: '+ USD$ 5.99', checked: true },
+  { id: 'orange', label: 'Orange 6pc', price: '+ USD$ 5.99', checked: false },
+  { id: 'mango', label: 'Mangoes 6pc', price: '+ USD$ 5.99', checked: false },
+]);
+
+const previewClipsFormOptions = ref([
+  { id: 'cosplay', label: 'Wear cosplay', price: '+ USD$ 5.99', checked: true },
+  { id: 'socks', label: 'Wear socks', price: '+ USD$ 5.99', checked: false },
+  { id: 'stockings', label: 'Wear stockings', price: '+ USD$ 5.99', checked: false },
+]);
+
+const previewFormIntro = computed(() =>
+  previewFlow.value === 'kinks' ? previewKinksIntro : previewClipsIntro,
+);
+
+const previewFormOptions = computed(() =>
+  previewFlow.value === 'kinks'
+    ? previewKinksFormOptions.value
+    : previewClipsFormOptions.value,
+);
+
+const cprPreviewTextareaWrapper = CPR_PREVIEW_TEXTAREA_WRAPPER;
+const cprPreviewTextareaInput = CPR_PREVIEW_TEXTAREA_INPUT;
+const cprPreviewSelectButton = CPR_PREVIEW_SELECT_BUTTON;
+
+const previewPieceDescription = ref('');
+const previewPieceDelivery = ref('4w-free');
+const previewPieceVideoLength = ref('5m-paid');
+const previewPieceCheckboxOptions = ref([
+  { id: 'peach', label: 'Peach 6pc', price: '+ USD$ 5.99', checked: true },
+  { id: 'orange', label: 'Orange 6pc', price: '+ USD$ 5.99', checked: false },
+  { id: 'mango', label: 'Mangoes 6pc', price: '+ USD$ 5.99', checked: false },
+]);
+
 
 const summaryPricingItems = [
   { label: 'Delivery options', value: '4 weeks', price: '$25' },

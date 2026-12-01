@@ -86,6 +86,18 @@ const checkboxSwitchThemes: Record<
     labelClass: "text-base font-medium text-[#0C111D] dark:text-[#dbd8d3]",
     switchWrapperClass: "w-9 h-5",
   },
+  /** CPR custom request settings — toggle only, gray track (Figma 14:175321). */
+  cprSettingToggle: {
+    trackClass:
+      "top-0 left-0 right-0 bottom-0 bg-[rgba(152,162,179,0.5)] rounded-[0.75rem] peer-checked:bg-[#101828] dark:peer-checked:bg-[#0a0e17]",
+    knobClass: PLAN_KNOB,
+    labelClass: "hidden",
+    switchWrapperClass: "h-5 w-9 shrink-0",
+    wrapperOverrides: [
+      { target: "wrapper1", addClass: "!gap-0 !self-auto shrink-0" },
+      { target: "wrapper2", addClass: "!gap-0 shrink-0" },
+    ],
+  },
 };
 
 const props = defineProps<{

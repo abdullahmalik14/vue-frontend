@@ -733,6 +733,68 @@ const dashboardPrimaryButtonThemes = {
     customClass:
       "inline-flex w-max items-center justify-center gap-2 border-none bg-transparent p-2 outline-none cursor-pointer [&>span]:!gap-2 [&>span>span]:!gap-2",
   },
+  /** CPR settings — Edit form row link (Figma 14:175332) */
+  cprFormRowEdit: {
+    variant: "none",
+    leftIconClass: "size-4 shrink-0",
+    textClass:
+      "!text-xs !font-medium !leading-[18px] !normal-case !text-[#344054] dark:!text-[#bdb8af] group-hover:!text-[#0C111D] dark:group-hover:!text-[#e8e6e3]",
+    customClass:
+      "group inline-flex items-center gap-1 border-none bg-transparent p-0 outline-none cursor-pointer enabled:hover:opacity-100 [&>span]:!gap-1 [&>span>span]:!gap-1",
+  },
+  /** CPR form preview — active flow tab (Kinks / Clips) */
+  cprFormPreviewFlowActive: {
+    variant: "none",
+    leftIconClass: "size-8 shrink-0 brightness-0",
+    textClass:
+      "!text-base !font-semibold !leading-6 !normal-case !text-black",
+    customClass:
+      "flex h-14 w-full min-w-0 flex-1 items-center justify-start gap-4 border-[1.5px] border-solid border-[#07F468] bg-[#07F468] px-2 py-4 shadow-[4px_4px_0_0_#000] outline-none cursor-pointer [&>span]:!w-full [&>span]:!justify-start [&>span>span]:!w-full [&>span>span]:!justify-start [&>span>span]:!gap-4",
+  },
+  /** CPR form preview — inactive flow tab */
+  cprFormPreviewFlowInactive: {
+    variant: "none",
+    leftIconClass:
+      "size-8 shrink-0 [filter:brightness(0)_saturate(100%)_invert(44%)_sepia(8%)_saturate(648%)_hue-rotate(183deg)_brightness(94%)_contrast(89%)]",
+    textClass:
+      "!text-base !font-semibold !leading-6 !normal-case !text-[#667085]",
+    customClass:
+      "flex h-14 w-full min-w-0 flex-1 items-center justify-start gap-4 bg-black/50 px-2 py-4 outline-none cursor-pointer [&>span]:!w-full [&>span]:!justify-start [&>span>span]:!w-full [&>span>span]:!justify-start [&>span>span]:!gap-4 enabled:hover:bg-black/60",
+  },
+  /** CPR form preview — Send Request footer CTA */
+  cprFormPreviewSendRequest: {
+    variant: "none",
+    rightIconClass:
+      "size-6 shrink-0 brightness-0 transition-[filter] duration-200 group-hover/cprPreviewSend:[filter:brightness(0)_saturate(100%)_invert(72%)_sepia(61%)_saturate(459%)_hue-rotate(95deg)_brightness(97%)_contrast(101%)]",
+    textClass:
+      "!text-lg !font-medium !leading-7 !normal-case !text-black transition-colors duration-200 group-hover/cprPreviewSend:!text-[#07F468]",
+    customClass:
+      "group/cprPreviewSend flex h-[74px] min-h-[74px] shrink-0 items-center gap-2.5 bg-[#07F468] p-3 outline-none cursor-pointer transition-colors duration-200 enabled:hover:bg-black [&>span]:!gap-2.5",
+  },
+  /** CPR form editor — ADD OPTIONS / ADD NEW link (blue, xs) */
+  cprSettingsAddLink: {
+    variant: "none",
+    leftIconClass: "size-4 shrink-0",
+    textClass:
+      "!text-xs !font-medium !leading-[18px] !uppercase !tracking-normal !text-[#155EEF] dark:!text-[#2b8cf1]",
+    customClass:
+      "inline-flex items-center gap-0.5 border-none bg-transparent p-0 outline-none cursor-pointer [&>span]:!gap-0.5 [&>span>span]:!gap-[2px]",
+  },
+  /** CPR form editor — CANCEL text action */
+  cprFormEditCancel: {
+    variant: "none",
+    textClass:
+      "!text-lg !font-medium !leading-7 !normal-case !text-[#0C111D] dark:!text-[#dbd8d3]",
+    customClass:
+      "inline-flex items-center justify-center border-none bg-transparent p-0 outline-none cursor-pointer enabled:hover:opacity-80",
+  },
+  /** CPR form editor — SAVE (black bar, green text) */
+  cprFormEditSave: {
+    variant: "none",
+    textClass: "!text-lg !font-medium !leading-7 !normal-case !text-[#07F468]",
+    customClass:
+      "inline-flex h-10 min-w-[87px] items-center justify-center border-none bg-black px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black/90 dark:bg-[#0a0e17]",
+  },
   /** CPR BlockPopup — block custom request (white bar, left-aligned orange label) */
   cprBlockPopupRequestBlock: {
     variant: "none",
