@@ -1,5 +1,5 @@
 <template >
-    <div class="bg-[#F9FAFB]">
+    <div class="bg-[#F9FAFB] ">
   <div class="w-[674px] flex min-h-screen flex-col gap-10  p-4 md:p-8 dark:bg-[#0C111D]">
     <section class="flex flex-col gap-4">
       <h2 class="text-xl font-bold text-black dark:text-[#e8e6e3]">Kinks flow</h2>
@@ -834,7 +834,7 @@
             </div>
           </template>
           <template #title>
-            <div class="flex w-full flex-col gap-1 text-xs leading-[18px] text-[#FF6C5A]">
+            <div class="flex w-full flex-col gap-1 text-xs leading-[18px] text-[#FF4405]">
               <div class="flex gap-1 whitespace-nowrap">
                 <span class="font-semibold">Kinks</span>
                 <span>#123456</span>
@@ -1792,10 +1792,231 @@
   
 
   <div class='p-4 md:p-8'>
-
     <BlockUserPopup />
   </div>
 
+  <!-- CPR main orders tables — full width (Figma 14:176079 / 358 / 696 / 962) -->
+  <div
+    class="flex w-full min-w-0 flex-col gap-10 bg-[#F9FAFB] p-4 md:p-8 dark:bg-[#0C111D]"
+  >
+    
+
+    <section class="flex w-full min-w-0 flex-col gap-3">
+      <h2
+        class="text-lg font-semibold text-[#0C111D] dark:text-[#dbd8d3] md:text-xl"
+      >
+        Model — Kinks orders
+      </h2>
+      <CprCustomRequestOrdersTable role="model" flow="kinks" />
+    </section>
+
+    <section class="flex w-full min-w-0 flex-col gap-3">
+      <h2
+        class="text-lg font-semibold text-[#0C111D] dark:text-[#dbd8d3] md:text-xl"
+      >
+        Model — Clips orders
+      </h2>
+      <CprCustomRequestOrdersTable role="model" flow="clips" />
+    </section>
+
+    <section class="flex w-full min-w-0 flex-col gap-3">
+      <h2
+        class="text-lg font-semibold text-[#0C111D] dark:text-[#dbd8d3] md:text-xl"
+      >
+        Fan — Kinks orders
+      </h2>
+      <CprCustomRequestOrdersTable role="fan" flow="kinks" />
+    </section>
+
+    <section class="flex w-full min-w-0 flex-col gap-3">
+      <h2
+        class="text-lg font-semibold text-[#0C111D] dark:text-[#dbd8d3] md:text-xl"
+      >
+        Fan — Clips orders
+      </h2>
+      <CprCustomRequestOrdersTable role="fan" flow="clips" />
+    </section>
+  </div>
+
+  <section
+    class="flex w-full flex-col gap-6 bg-[#F9FAFB] px-4 pb-8 md:px-8 dark:bg-[#0C111D]"
+  >
+    <CprOrderTypeDropdown v-model="cprOrderTypeFilter" />
+    <CprOrderStatusTabs v-model="cprOrderStatusTab" />
+  </section>
+
+
+  <section
+    class="flex w-full flex-col gap-6 bg-[#F9FAFB] px-4 pb-10 md:px-8 dark:bg-[#0C111D]"
+  >
+    <div class="flex w-full flex-col flex-wrap items-start gap-8 lg:flex-row">
+      <BlockUserFromPopup />
+      <RequestDeclineOrderConfirmPopup />
+    </div>
+  </section>
+
+  <section class="flex w-full flex-col bg-[#1c1917] px-4 pb-10 md:px-8">
+    <CprReportLoggedInPopup />
+  </section>
+
+  <section
+    class="flex w-full flex-col gap-8 bg-[#F9FAFB] px-4 py-8 md:px-8 dark:bg-[#0C111D]"
+  >
+    <div class="flex w-full max-w-[642px] flex-col gap-6">
+      <CprChatMessage
+        side="incoming"
+        name="Mangoes"
+        time="2:30pm"
+        subscriber
+        :avatar="cprChatAvatar"
+        :texts="['Hi I want to change my delivery options from 1 week to 4 weeks']"
+      />
+      <CprChatMessage
+        side="outgoing"
+        name="You"
+        time="2:30pm"
+        :avatar="cprChatAvatar"
+        :texts="['sure']"
+      />
+      <CprChatMessage
+        side="incoming"
+        name="Mangoes"
+        time="2:30pm"
+        subscriber
+        :avatar="cprChatAvatar"
+        :texts="[
+          'Hi I want to change my delivery options from 1 week to 4 weeks',
+          'How do i do that',
+        ]"
+      />
+      <CprChatMessage
+        side="outgoing"
+        name="You"
+        time="2:30pm"
+        :avatar="cprChatAvatar"
+        :texts="[
+          'sure',
+          'You can adjust the delivery time on your end and i will confirm your order.',
+        ]"
+      />
+    </div>
+
+    <div class="flex w-full max-w-[674px] flex-col gap-4">
+      <CprChatComposer :avatar="cprChatAvatar" />
+      <CprChatComposer
+        toolbar
+        :avatar="cprChatAvatar"
+      />
+      <CprChatComposer
+        v-model="cprChatDraft"
+        :avatar="cprChatAvatar"
+      />
+      <CprChatComposer
+        v-model="cprChatDraft"
+        accent="orange"
+        :avatar="cprChatAvatar"
+      />
+      <CprChatComposer
+        v-model="cprChatDraftLong"
+        :avatar="cprChatAvatar"
+      />
+      <CprChatComposer
+        v-model="cprChatDraft"
+        :avatar="cprChatAvatar"
+        :attachment="cprChatAttachment"
+      />
+    </div>
+
+    <div class="flex w-full max-w-[674px] flex-col gap-4">
+      <NotificationCard
+        theme="cprOrderAlert"
+        variant="warning"
+        description="If you are not satisfied with the order you receive from @Jenny, you can start a dispute chat here. Our Fansocial representative will step in when necessary until we have reached a resolution."
+        :icon="icons.chatMessageAlert"
+        :closable="false"
+      >
+        <template #actions>
+          <div class="flex w-full items-end justify-end">
+            <DashboardPrimaryButton
+              theme="cprStartDisputeChat"
+              text="Start Dispute Chat"
+              :left-icon="icons.messageAlertSquare"
+              :wrapper-overrides="toastBtnWrappers"
+            />
+          </div>
+        </template>
+      </NotificationCard>
+
+      <NotificationCard
+        variant="warning"
+        title="Please do not use this chat as private messaging with creator."
+        title-class="font-normal leading-5 text-black [text-shadow:0_0_10px_rgba(0,0,0,0.1)]"
+        :icon="icons.chatAlertSquare"
+        :closable="true"
+      />
+
+      <NotificationCard
+        variant="success-teal"
+        title="You have marked this order as ‘Resolved’on 8 Oct, 2024."
+        title-class="font-normal leading-5 text-black [text-shadow:0_0_10px_rgba(0,0,0,0.1)]"
+        :icon="icons.chatShieldTick"
+        :closable="true"
+      />
+
+      <NotificationCard
+        theme="cprOrderAlert"
+        variant="success-teal"
+        :closable="true"
+      >
+        <template #icon>
+          <div class="relative size-10 shrink-0">
+            <img :src="icons.avatar" alt="" class="size-10 rounded-full object-cover" />
+            <div class="absolute -bottom-2.5 -right-2.5 flex size-[22px] items-center justify-center rounded-lg bg-[#2ED3B7]">
+              <img :src="icons.chatMessageBadge" alt="" class="size-4" />
+            </div>
+          </div>
+        </template>
+        <template #title>
+          <span class="block min-w-0 pr-8 text-sm font-semibold leading-5 text-[#107569]">
+            @Mangoes has marked the dispute for custom request order #123456<br>resolved.
+          </span>
+        </template>
+        <template #actions>
+          <div class="flex w-full items-end justify-between pt-2">
+            <span class="text-xs leading-[18px] text-[#667085]">Just now</span>
+            <DashboardPrimaryButton
+              theme="cprToastLinkSuccess"
+              text="View Detail"
+              :wrapper-overrides="toastBtnWrappers"
+            >
+              <template #rightIcon>
+                <svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </template>
+            </DashboardPrimaryButton>
+          </div>
+        </template>
+      </NotificationCard>
+    </div>
+
+    <div class="flex w-full flex-wrap items-center gap-4">
+      <DashboardPrimaryButton
+        theme="cprDisputeResolved"
+        text="Our dispute has been resolved"
+        :left-icon="icons.chatHandshake"
+        :wrapper-overrides="toastBtnWrappers"
+      />
+      <DashboardPrimaryButton
+        theme="cprEscalateSupport"
+        text="Escalate to Support"
+        :left-icon="icons.chatHeadphones"
+        :wrapper-overrides="toastBtnWrappers"
+      />
+    </div>
+
+    <CprMarkOrderResolvedPopup />
+  </section>
 
   </div>
 
@@ -1822,6 +2043,15 @@ import BlockCustomRequestResultPopup from './BlockCustomRequestResultPopup.vue';
 import BlockOnEverythingConfirmPopup from './BlockOnEverythingConfirmPopup.vue';
 import BlockOnEverythingResultPopup from './BlockOnEverythingResultPopup.vue';
 import BlockUserPopup from './BlockUserPopup.vue';
+import BlockUserFromPopup from './BlockUserFromPopup.vue';
+import RequestDeclineOrderConfirmPopup from './RequestDeclineOrderConfirmPopup.vue';
+import CprReportLoggedInPopup from './CprReportLoggedInPopup.vue';
+import CprCustomRequestOrdersTable from './CprCustomRequestOrdersTable.vue';
+import CprOrderTypeDropdown from './CprOrderTypeDropdown.vue';
+import CprOrderStatusTabs from './CprOrderStatusTabs.vue';
+import CprChatMessage from '@/dev/components/chat/CprChatMessage.vue';
+import CprChatComposer from '@/dev/components/chat/CprChatComposer.vue';
+import CprMarkOrderResolvedPopup from './CprMarkOrderResolvedPopup.vue';
 import FileComplaintPopup from './FileComplaintPopup.vue';
 import CprButtonsShowcase from './CprButtonsShowcase.vue';
 import CprCustomRequestSettingPanel from './CprCustomRequestSettingPanel.vue';
@@ -1854,6 +2084,15 @@ const toastBtnWrappers = [
 ];
 
 const cdn = '/dev/cdn/custom-request';
+
+const cprOrderTypeFilter = ref('all');
+const cprOrderStatusTab = ref('progress');
+const cprChatAvatar = '/dev/cdn/custom-request/chat-avatar.png';
+const cprChatAttachment = '/dev/cdn/custom-request/chat-attachment-preview.png';
+const cprChatDraft = ref('This is a reply that I am rafting and I am about to send it out now...!!');
+const cprChatDraftLong = ref(
+  'This is a reply that I am rafting and I am about to send it out now...!!This is a reply that I am rafting and I am about to send it out now...!!This is a reply that I am rafting and I am about to send it out now...!!',
+);
 
 const creatorMessage = ref(
   'Here is the description of how I want my socks to look like Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
@@ -1954,6 +2193,12 @@ const icons = {
   acceptCheck: `${cdn}/accept-check.svg`,
   messageAlertSquare: `${cdn}/message-alert-square.svg`,
   messageAlertSquareWhite: `${cdn}/message-alert-square-white.svg`,
+  chatMessageAlert: `${cdn}/chat-message-alert.svg`,
+  chatAlertSquare: `${cdn}/chat-alert-square.svg`,
+  chatShieldTick: `${cdn}/chat-shield-tick.svg`,
+  chatMessageBadge: `${cdn}/chat-message-badge.svg`,
+  chatHandshake: `${cdn}/chat-handshake.svg`,
+  chatHeadphones: `${cdn}/chat-headphones.svg`,
   plusSquare: `${cdn}/plus-square-blue.svg`,
   send: `${cdn}/send-01.svg`,
 };

@@ -368,7 +368,7 @@ const DEFAULTS = Object.freeze({
 
   closeOnOutsideClick: true,
   closeOnOutsideHover: true,
-  // Whether to ignore button clicks outside dropdown when closeOnOutsideClick is true
+  // Whether to ignore button clicks outside dropdown when closeOnOutsibsdeClick is true
   // 
   // Default: false (buttons close dropdown when clicked outside)
   // Set to true to prevent ALL buttons from closing the dropdown

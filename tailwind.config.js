@@ -92,6 +92,7 @@ export default {
     extend: {
       // Responsive breakpoints
       screens: {
+        "xs-small": "375px",
         sm: "480px",
         "md-small": "678px",
         md: "768px",

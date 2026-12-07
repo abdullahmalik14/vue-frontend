@@ -697,22 +697,25 @@ const dashboardPrimaryButtonThemes = {
     customClass:
       "inline-flex w-max items-center justify-center gap-2 border-none bg-transparent px-2 py-1 outline-none cursor-pointer [&>span]:!gap-2 [&>span>span]:!gap-2",
   },
-  /** CPR — Start dispute chat (solid orange, xs; toast / in-order alert) */
+  /** CPR — Start dispute chat (solid orange, xs; toast / in-order alert). Hover swaps orange/white. */
   cprStartDisputeChat: {
     variant: "none",
-    leftIconClass: "size-4 brightness-0 invert",
+    leftIconClass:
+      "size-4 brightness-0 invert group-hover:[filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)]",
     textClass:
-      "!text-xs !font-semibold !leading-normal !capitalize !tracking-[0.01875rem] !text-white dark:!text-[#e8e6e3]",
+      "!text-xs !font-semibold !leading-normal !capitalize !tracking-[0.01875rem] !text-white group-hover:!text-[#FF4405] dark:!text-[#e8e6e3] dark:group-hover:!text-[#FF4405]",
     customClass:
-      "inline-flex w-max items-center justify-center gap-2 border-none bg-[#FF4405] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-[#FF4405]/80 dark:bg-[#c93300] dark:enabled:hover:bg-[#c93300]/80 [&>span]:!gap-2 [&>span>span]:!gap-2",
+      "group inline-flex w-max items-center justify-center gap-2 border-none bg-[#FF4405] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-white dark:bg-[#c93300] dark:enabled:hover:bg-white [&>span]:!gap-2 [&>span>span]:!gap-2",
   },
-  /** CPR popup — Start dispute chat (solid orange, md + 24px icon) */
+  /** CPR popup — Start dispute chat (solid orange, md + 24px icon). Hover swaps orange/white. */
   cprStartDisputeChatPopup: {
     variant: "none",
-    leftIconClass: "size-6 brightness-0 invert",
-    textClass: "!text-base !font-medium !leading-6 !normal-case !text-white",
+    leftIconClass:
+      "size-6 brightness-0 invert group-hover:[filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)]",
+    textClass:
+      "!text-base !font-medium !leading-6 !normal-case !text-white group-hover:!text-[#FF4405] dark:group-hover:!text-[#FF4405]",
     customClass:
-      "flex h-10 min-h-10 flex-1 items-center justify-center gap-2.5 border-none bg-[#FF4405] px-[9px] py-2 outline-none cursor-pointer enabled:hover:bg-[#FF4405]/90 dark:bg-[#c93300]",
+      "group flex h-10 min-h-10 flex-1 items-center justify-center gap-2.5 border-none bg-[#FF4405] px-[9px] py-2 outline-none cursor-pointer enabled:hover:bg-white dark:bg-[#c93300] dark:enabled:hover:bg-white",
   },
   /** CPR settings — Request decline order (solid orange, xs) */
   cprRequestDeclineOrder: {
@@ -795,6 +798,24 @@ const dashboardPrimaryButtonThemes = {
     customClass:
       "inline-flex h-10 min-w-[87px] items-center justify-center border-none bg-black px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black/90 dark:bg-[#0a0e17]",
   },
+  /** CPR Report popup — SEND (Figma 14:200242; disabled white/20) */
+  cprReportSend: {
+    variant: "none",
+    textClass:
+      "!text-xl !font-semibold !leading-[30px] !uppercase !text-[#0C111D] group-hover:enabled:!text-[#07F468] group-disabled:!text-white/30",
+    customClass:
+      "group flex h-16 min-h-16 w-full min-w-0 flex-1 items-center justify-center border-none px-4 outline-none cursor-pointer enabled:bg-[#07F468] enabled:hover:bg-black disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-white/20 disabled:opacity-100 [&>span]:!justify-center",
+  },
+  /** CPR Block @user from — SAVE (Figma 14:199612; disabled = grey tint) */
+  cprBlockUserFromSave: {
+    variant: "none",
+    leftIconClass:
+      "size-6 shrink-0 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-disabled:[filter:brightness(0)_saturate(100%)_invert(67%)_sepia(10%)_saturate(466%)_hue-rotate(179deg)_brightness(96%)_contrast(81%)]",
+    textClass:
+      "!text-lg !font-medium !leading-7 !uppercase !text-[#0C111D] group-hover:!text-[#07F468] group-disabled:!text-[#98A2B3]",
+    customClass:
+      "group flex h-10 w-full items-center justify-center gap-2.5 border-none bg-[#07F468] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[#344054]/[0.05] disabled:opacity-100 [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
   /** CPR BlockPopup — block custom request (white bar, left-aligned orange label) */
   cprBlockPopupRequestBlock: {
     variant: "none",
@@ -820,6 +841,36 @@ const dashboardPrimaryButtonThemes = {
       "!text-xs !font-medium !leading-normal !normal-case !text-[#344054] dark:!text-[#bdb8af]",
     customClass:
       "inline-flex w-max items-center gap-1 border-none bg-transparent p-0 outline-none cursor-pointer [&>span]:!gap-1 [&>span>span]:!gap-1",
+  },
+  /** CPR orders table — Pay Now / Upload Clip / Add Tracking (Figma — single flat green) */
+  cprOrdersTableGreen: {
+    variant: "none",
+    leftIconClass:
+      "size-5 shrink-0 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)]",
+    textClass:
+      "!text-sm !font-semibold !leading-5 !normal-case text-black group-hover:!text-[#07F468]",
+    customClass:
+      "group flex w-max items-center justify-center gap-2.5 border-none bg-[#07F468] px-2 py-1 shadow-none outline-none cursor-pointer enabled:hover:bg-black [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR orders table — Requirements (14:177060 flat black) */
+  cprOrdersTableRequirements: {
+    variant: "none",
+    leftIconClass:
+      "size-5 shrink-0 [filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-hover:[filter:brightness(0)_saturate(100%)]",
+    textClass:
+      "!text-sm !font-semibold !leading-5 !normal-case text-[#07F468] group-hover:!text-black",
+    customClass:
+      "group flex w-max items-center justify-center gap-2.5 border-none bg-black px-2 py-1 outline-none cursor-pointer enabled:hover:bg-[#07F468] [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR orders table — Confirm Order (14:176177 black slant + green text) */
+  cprOrdersTableConfirm: {
+    variant: "none",
+    leftIconClass:
+      "size-5 shrink-0 [filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-hover:[filter:brightness(0)_saturate(100%)]",
+    textClass:
+      "!text-sm !font-semibold !leading-5 !normal-case text-[#07F468] group-hover:!text-black",
+    customClass:
+      "group flex w-max items-center justify-center gap-2.5 border-none bg-black py-1 pl-[20.5px] pr-2 outline-none cursor-pointer [clip-path:polygon(12.5px_0%,100%_0%,100%_100%,0%_100%)] enabled:hover:bg-[#07F468] [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
   },
   /** CPR tracking — Add tracking detail (green right slant, tracking pin icon) */
   cprAddTracking: {
@@ -849,6 +900,42 @@ const dashboardPrimaryButtonThemes = {
       "!text-sm !font-medium !leading-6 !normal-case !capitalize !tracking-[0.35px] !text-white group-hover:!text-[#2ED3B7]",
     customClass:
       "group flex h-[26px] min-w-[85px] w-max items-center justify-center gap-2.5 border-none bg-[#2ED3B7] p-2 outline-none cursor-pointer enabled:hover:bg-white [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR chat — Our dispute has been resolved (green → black reverse) */
+  cprDisputeResolved: {
+    variant: "none",
+    leftIconClass:
+      "size-6 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)]",
+    textClass:
+      "!text-sm !font-medium !leading-5 !normal-case !text-black group-hover:!text-[#07F468]",
+    customClass:
+      "group inline-flex w-max items-center justify-center gap-2.5 border-none bg-[#07F468] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR chat — Escalate to Support (orange/white → white/orange reverse) */
+  cprEscalateSupport: {
+    variant: "none",
+    leftIconClass:
+      "size-5 group-hover:[filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)]",
+    textClass:
+      "!text-sm !font-medium !leading-6 !capitalize !tracking-[0.35px] !text-white group-hover:!text-[#FF4405]",
+    customClass:
+      "group inline-flex w-max items-center justify-center gap-2.5 border-none bg-[#FF4405] p-2 outline-none cursor-pointer enabled:hover:bg-white [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR resolve popup — BACK (transparent/black → black/green reverse) */
+  cprResolveBack: {
+    variant: "none",
+    textClass:
+      "!text-lg !font-medium !leading-7 !uppercase !text-black group-hover:!text-[#07F468]",
+    customClass:
+      "group flex h-10 min-h-10 w-full min-w-0 flex-1 items-center justify-center border-none bg-transparent px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black [&>span]:!justify-center",
+  },
+  /** CPR resolve popup — RESOLVE ORDER (green/black → black/green reverse) */
+  cprResolveOrder: {
+    variant: "none",
+    textClass:
+      "!text-lg !font-medium !leading-7 !uppercase !text-black group-hover:!text-[#07F468]",
+    customClass:
+      "group flex h-10 min-h-10 w-full min-w-0 flex-1 items-center justify-center border-none bg-[#07F468] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black [&>span]:!justify-center",
   },
   /** Fan stay-offer popup — continue unsubscribing */
   fanStayOfferDecline: {

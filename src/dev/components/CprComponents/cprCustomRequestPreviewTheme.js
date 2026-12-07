@@ -10,4 +10,5 @@ export const CPR_PREVIEW_TEXTAREA_WRAPPER =
 export const CPR_PREVIEW_TEXTAREA_INPUT =
   'h-full w-full min-h-0 resize-none overflow-hidden !bg-transparent !px-0 !py-0 text-base leading-6 text-white placeholder:text-base placeholder:leading-6 placeholder:text-[#667085] placeholder:tracking-[0.01em] border-none outline-none';
 
-export const CPR_PREVIEW_SELECT_BUTTON = '!shadow-none !outline-none';
+export const CPR_PREVIEW_SELECT_BUTTON =
+  '!shadow-none !outline-none !rounded-t !border-x-0 !border-t-0';

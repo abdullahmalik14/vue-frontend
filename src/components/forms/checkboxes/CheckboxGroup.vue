@@ -153,6 +153,13 @@ export const checkboxGroupThemes = {
     checkboxClass:
       "m-0 border border-checkboxBorder [appearance:none] w-[0.75rem] h-[0.75rem] rounded bg-transparent relative cursor-pointer checked:bg-checkbox checked:border-checkbox checked:[&::after]:content-[''] checked:[&::after]:absolute checked:[&::after]:left-1/2 checked:[&::after]:top-1/2 checked:[&::after]:-translate-x-1/2 checked:[&::after]:-translate-y-1/2 checked:[&::after]:w-[0.25rem] checked:[&::after]:h-[0.5rem] checked:[&::after]:border checked:[&::after]:border-solid checked:[&::after]:border-white checked:[&::after]:border-r-[2px] checked:[&::after]:border-b-[2px] checked:[&::after]:border-t-0 checked:[&::after]:border-l-0 checked:[&::after]:rotate-45",
   },
+  /** CPR block-user-from popup — grey idle, black + green tick when checked (Figma 14:199612). */
+  cprBlockUserFrom: {
+    checkboxClass:
+      'h-4 w-4 box-border appearance-none [-webkit-appearance:none] rounded-[4px] border border-solid border-[#D0D5DD] bg-[#D0D5DD] cursor-pointer outline-none focus:outline-none focus:ring-0 checked:bg-black checked:border-black',
+    customCheckMark: true,
+    tickStroke: '#07F468',
+  },
   /** CPR fan form preview — green tick on dark rows (Figma 14:175467). */
   cprPreviewOption: {
     checkboxClass:

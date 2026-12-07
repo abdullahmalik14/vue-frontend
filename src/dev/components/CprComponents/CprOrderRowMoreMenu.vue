@@ -1,0 +1,127 @@
+<template>
+  <!-- CPR orders table row ⋮ menu (Figma 14:199313) -->
+  <div class="relative inline-flex shrink-0">
+    <button
+      ref="triggerRef"
+      type="button"
+      class="inline-flex h-14 w-6 shrink-0 items-center justify-center border-0 bg-transparent p-0 outline-none"
+      :aria-label="moreAriaLabel"
+      :aria-expanded="menuOpen"
+      aria-haspopup="menu"
+      @click.stop
+    >
+      <img :src="moreIcon" alt="" class="h-[15px] w-[4px] object-contain" />
+    </button>
+
+    <DropdownMenu
+      v-if="triggerRef"
+      ref="dropdownRef"
+      :anchor="triggerRef"
+      :config="dropdownConfig"
+      @open="menuOpen = true"
+      @close="menuOpen = false"
+    >
+      <div
+        class="flex w-full min-w-[224px] flex-col items-start"
+        role="menu"
+        :aria-label="moreAriaLabel"
+      >
+        <div
+          v-for="item in menuItems"
+          :key="item.action"
+          class="flex w-full items-center py-px"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            class="flex w-full items-center rounded-[6px] px-2.5 py-[9px] text-left outline-none transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+            @click="onSelect(item.action)"
+          >
+            <span class="inline-flex items-center gap-2">
+              <img
+                :src="item.icon"
+                alt=""
+                class="size-4 shrink-0 object-contain"
+              />
+              <span
+                class="whitespace-nowrap text-sm font-medium leading-5"
+                :class="
+                  item.tone === 'danger'
+                    ? 'text-[#FF4405]'
+                    : 'text-[#0C111D] dark:text-[#dbd8d3]'
+                "
+              >
+                {{ item.label }}
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </DropdownMenu>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import DropdownMenu from '@/components/ui/dropdowns/DropdownMenu.vue';
+
+defineProps({
+  moreIcon: {
+    type: String,
+    required: true,
+  },
+  moreAriaLabel: {
+    type: String,
+    default: 'More actions',
+  },
+});
+
+const emit = defineEmits(['action']);
+
+const cdn = '/dev/cdn/custom-request';
+
+const menuItems = [
+  {
+    action: 'viewOrder',
+    label: 'View order',
+    icon: `${cdn}/order-more-file-search-02.svg`,
+    tone: 'default',
+  },
+  {
+    action: 'requestDecline',
+    label: 'Request decline order',
+    icon: `${cdn}/order-more-slash-circle-01.svg`,
+    tone: 'danger',
+  },
+  {
+    action: 'blockUser',
+    label: 'Block user',
+    icon: `${cdn}/order-more-user-x-02.svg`,
+    tone: 'danger',
+  },
+];
+
+const triggerRef = ref(null);
+const dropdownRef = ref(null);
+const menuOpen = ref(false);
+
+const dropdownConfig = {
+  trigger: 'click',
+  align: 'right',
+  positionMode: 'below',
+  offset: 8,
+  /** Anchor is ~24px wide — do not inherit or panel collapses to a thin strip */
+  width: 224,
+  zIndexBase: 10100,
+  closeOnOutsideClick: true,
+  style: {
+    class:
+      'overflow-hidden rounded-[8px] bg-[rgba(255,255,255,0.9)] py-1 shadow-[0px_-2px_2px_rgba(0,0,0,0.1)] backdrop-blur-[12.5px] dark:bg-[rgba(24,26,27,0.9)]',
+  },
+};
+
+function onSelect(action) {
+  emit('action', action);
+  dropdownRef.value?.close?.();
+}
+</script>

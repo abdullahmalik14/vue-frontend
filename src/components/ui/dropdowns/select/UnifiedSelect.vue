@@ -79,9 +79,33 @@
 
         <!-- Single select or empty multi-select -->
         <template v-else>
+          <!-- CPR fan form preview select (Figma 14:176034) -->
+          <div
+            v-if="variant === 'cprFormPreview' && selectedOption"
+            class="flex min-w-0 flex-1 items-center gap-2.5 pr-9 text-left"
+          >
+            <span
+              class="shrink-0 text-base font-semibold capitalize leading-6 text-white"
+            >
+              {{ displayText }}
+            </span>
+            <span
+              v-if="selectedOption.price"
+              class="min-w-0 flex-1 text-center text-base font-semibold leading-6 text-[#07F468]"
+            >
+              {{ selectedOption.price }}
+            </span>
+          </div>
+          <span
+            v-else-if="variant === 'cprFormPreview'"
+            class="block min-w-0 flex-1 truncate text-left text-base leading-6 text-[#667085]"
+          >
+            {{ placeholder }}
+          </span>
+
           <!-- Dashboard rich trigger (icon + title + description) -->
           <div
-            v-if="variant === 'dashboard' && selectedOption && (selectedOption.icon || selectedOption.description)"
+            v-else-if="variant === 'dashboard' && selectedOption && (selectedOption.icon || selectedOption.description)"
             class="flex min-w-0 flex-1 items-center gap-2 pr-8 text-left"
           >
             <img
@@ -108,6 +132,7 @@
             :class="[
               variant === 'dashboard' ? 'text-base text-[#0C111D] capitalize text-balance dark:text-[#dbd8d3]' : '',
               variant === 'cprDecline' ? 'text-base text-[#0C111D] dark:text-[#dbd8d3]' : '',
+              variant === 'cprReport' ? 'text-base font-normal leading-6 tracking-[0.16px] text-[#F5F5F4]' : '',
               variant === 'dashboard' && selectedOption?.price ? 'pr-20' : '',
             ]"
           >
@@ -123,8 +148,22 @@
             >
               {{ selectedOption.price }}
             </span>
+            <img
+              v-if="variant === 'cprFormPreview'"
+              class="size-6 shrink-0 transition-transform duration-200"
+              :class="{ 'rotate-180': isOpen }"
+              src="/dev/cdn/custom-request/cpr-select-chevron-down.svg"
+              alt=""
+            />
+            <img
+              v-else-if="variant === 'cprReport'"
+              class="size-5 shrink-0 transition-transform duration-200"
+              :class="{ 'rotate-180': isOpen }"
+              src="/dev/cdn/custom-request/report-select-chevron.svg"
+              alt=""
+            />
             <svg
-              v-if="variant !== 'dashboard' && variant !== 'cprDecline'"
+              v-else-if="variant !== 'dashboard' && variant !== 'cprDecline' && variant !== 'cprReport'"
               class="h-5 w-5 text-gray-400 transition-transform duration-200"
               :class="{ 'rotate-180': isOpen }"
               viewBox="0 0 20 20"
@@ -494,6 +533,33 @@
                 {{ getOptionLabel(option) }}
               </span>
             </div>
+            <div
+              v-else-if="variant === 'cprReport'"
+              class="w-full px-2.5 py-2"
+            >
+              <span
+                class="text-base font-normal leading-6 tracking-[0.16px] text-[#F5F5F4]"
+              >
+                {{ getOptionLabel(option) }}
+              </span>
+            </div>
+            <!-- CPR form preview dropdown row -->
+            <div
+              v-else-if="variant === 'cprFormPreview'"
+              class="flex w-full min-w-0 items-center gap-2.5 px-5 py-2"
+            >
+              <span
+                class="shrink-0 text-base font-semibold capitalize leading-6 text-white"
+              >
+                {{ getOptionLabel(option) }}
+              </span>
+              <span
+                v-if="option.price"
+                class="min-w-0 flex-1 text-center text-base font-semibold leading-6 text-[#07F468]"
+              >
+                {{ option.price }}
+              </span>
+            </div>
             <!-- Regular text for single selection -->
             <div
               v-else
@@ -559,8 +625,8 @@ const props = defineProps({
   },
   variant: {
     type: String,
-    default: 'list', // 'list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', or 'cprDecline'
-    validator: (value) => ['list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', 'cprDecline'].includes(value)
+    default: 'list', // 'list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', 'cprDecline', 'cprFormPreview'
+    validator: (value) => ['list', 'cards', 'users', 'themed', 'color-picker', 'dashboard', 'cprDecline', 'cprFormPreview', 'cprReport'].includes(value)
   },
   name: {
     type: String,
@@ -695,7 +761,15 @@ const buttonClasses = computed(() => {
     'relative w-full cursor-pointer text-left transition-all duration-300'
   ]
 
-  if (props.variant === 'dashboard' || props.variant === 'cprDecline') {
+  if (props.variant === 'cprFormPreview') {
+    baseClasses.push(
+      'h-14 min-h-14 flex items-center gap-2.5 border-x-0 border-t-0 border-b border-[#667085] bg-black/50 py-2 pl-5 pr-4 shadow-none rounded-t',
+    )
+  } else if (props.variant === 'cprReport') {
+    baseClasses.push(
+      'flex h-12 min-h-10 max-h-[250px] items-start gap-2.5 border-0 border-b border-[#44403C] bg-black/50 px-2.5 py-3 shadow-none rounded-none rounded-t-[4px]',
+    )
+  } else if (props.variant === 'dashboard' || props.variant === 'cprDecline') {
     baseClasses.push(
       'h-12 flex items-center gap-2 py-2 px-3.5 border-b border-[#D0D5DD] bg-white/50 shadow-[0_1px_2px_0_#1018280D] dark:bg-[#181a1b]/50 dark:border-[#4a5568] rounded-none md:rounded-[0.3125rem]'
     )
@@ -712,7 +786,12 @@ const buttonClasses = computed(() => {
   // Custom styling for themed variant
   if (props.variant === 'themed' && props.customTheme.button) {
     baseClasses.push(props.customTheme.button.classes || '')
-  } else if (props.variant !== 'dashboard' && props.variant !== 'cprDecline') {
+  } else if (
+    props.variant !== 'dashboard'
+    && props.variant !== 'cprDecline'
+    && props.variant !== 'cprFormPreview'
+    && props.variant !== 'cprReport'
+  ) {
     // Default styling for other variants
     baseClasses.push(
       'border-gray-300 bg-white',
@@ -726,7 +805,12 @@ const buttonClasses = computed(() => {
   }
 
   const result = [...baseClasses]
-  if (props.variant !== 'dashboard' && props.variant !== 'cprDecline') {
+  if (
+    props.variant !== 'dashboard'
+    && props.variant !== 'cprDecline'
+    && props.variant !== 'cprFormPreview'
+    && props.variant !== 'cprReport'
+  ) {
     result.push(sizeClasses[props.size])
   }
 
@@ -750,9 +834,17 @@ const dropdownClasses = computed(() => {
     props.variant === 'color-picker' ? 'w-18 right-0' : 'w-full'
   ]
 
-  if (props.variant === 'cprDecline') {
+  if (props.variant === 'cprFormPreview') {
+    classes.push(
+      'mt-0 rounded-none rounded-b border border-[#667085] border-t-0 bg-[rgba(0,0,0,0.85)] shadow-none',
+    )
+  } else if (props.variant === 'cprDecline') {
     classes.push(
       'z-50 mt-1 rounded-lg border-0 bg-[rgba(255,255,255,0.9)] backdrop-blur-[12.5px] shadow-[0px_-2px_2px_rgba(0,0,0,0.1)] dark:bg-[#181a1b]/90',
+    )
+  } else if (props.variant === 'cprReport') {
+    classes.push(
+      'mt-0 rounded-none rounded-b-[4px] border border-[#44403C] border-t-0 bg-black/85 shadow-none',
     )
   } else if (props.variant === 'dashboard') {
     classes.push('rounded-[0.125rem] border border-[rgba(186,188,203,0.5)] bg-white dark:border-[rgba(61,71,73,0.5)] dark:bg-[#181a1b]')
@@ -779,6 +871,8 @@ const optionsContainerClasses = computed(() => {
     props.variant === 'themed' ? 'max-h-80' :
     props.variant === 'dashboard' ? 'max-h-40' :
     props.variant === 'cprDecline' ? 'max-h-none' :
+    props.variant === 'cprReport' ? 'max-h-60' :
+    props.variant === 'cprFormPreview' ? 'max-h-60' :
     'max-h-52'
   )
 
@@ -799,6 +893,10 @@ const optionsContainerClasses = computed(() => {
     classes.push('bg-transparent pb-2')
   } else if (props.variant === 'cprDecline') {
     classes.push('py-1')
+  } else if (props.variant === 'cprFormPreview') {
+    classes.push('py-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')
+  } else if (props.variant === 'cprReport') {
+    classes.push('py-0')
   }
 
   return classes
@@ -824,6 +922,20 @@ const listItemClasses = (option) => {
       classes.push('bg-[#EAECF0] dark:bg-[#2a2d30]')
     } else {
       classes.push('hover:bg-gray-50 dark:hover:bg-[#181a1b]/50')
+    }
+  } else if (props.variant === 'cprReport') {
+    classes.push('flex w-full items-center border-b border-[#44403C] last:border-b-0')
+    if (isSelected(option)) {
+      classes.push('bg-white/10')
+    } else {
+      classes.push('hover:bg-white/5')
+    }
+  } else if (props.variant === 'cprFormPreview') {
+    classes.push('flex w-full min-h-14 items-center border-b border-[#667085] last:border-b-0')
+    if (isSelected(option)) {
+      classes.push('bg-black/90')
+    } else {
+      classes.push('bg-black/50 hover:bg-black/70')
     }
   } else if (props.variant === 'dashboard') {
     classes.push('flex items-center justify-center gap-[0.625rem] p-[0.75rem] dark:hover:bg-[#181a1b]')

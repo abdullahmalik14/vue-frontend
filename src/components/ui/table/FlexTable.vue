@@ -50,6 +50,13 @@ const props = defineProps({
 
   /** Applied to the scrollable body when innerScroll is true (default hides native bar). */
   bodyClass: { type: String, default: 'scrollbar-hide' },
+
+  /**
+   * Below Tailwind `lg` (1010px in this project): horizontal scroll on the table shell
+   * with a fixed min table width. At `lg+` the table stays full-width (no x-scroll).
+   * Same pattern as MediaTableView / analytics FlexTable themes.
+   */
+  enableLgHorizontalScroll: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['load-more','row-click','row-context','cell-click'])
@@ -168,14 +175,13 @@ const getBasisClass = (basis) => {
   return 'basis-1/3'; 
 }
 
-const colClass = (col) => [ 
+const colClass = (col) => [
   getBasisClass(col.basis),
-  col.grow ? 'grow' : 'grow-0', 
-  'shrink min-w-0', 
-  alignClass(col.align || props.alignDefault), 
-  hiddenAtClasses(col.hiddenAt) 
+  col.grow ? 'grow' : 'grow-0',
+  'shrink min-w-0',
+  alignClass(col.align || props.alignDefault),
+  hiddenAtClasses(col.hiddenAt),
 ].join(' ')
-
 
 /* SCROLL LOGIC */
 function toPx(raw, el) {
@@ -240,16 +246,46 @@ defineExpose({ bodyEl, containerEl })
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-
+/* Horizontal scroll below project `lg` (1010px) — bar hidden, pan still works (MediaTableView pattern) */
+.ft-lg-x-scroll {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.ft-lg-x-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.ft-lg-x-scroll__track {
+  box-sizing: border-box;
+  width: 1010px;
+  min-width: 1010px;
+}
+@media (min-width: 1010px) {
+  .ft-lg-x-scroll {
+    overflow-x: hidden;
+  }
+  .ft-lg-x-scroll__track {
+    width: 100%;
+    min-width: 0;
+  }
+}
 </style>
 
 <template>
   <div ref="containerEl">
     <div :class="showDesktopClass">
+      <div :class="enableLgHorizontalScroll ? 'ft-lg-x-scroll' : null">
+        <div :class="enableLgHorizontalScroll ? 'ft-lg-x-scroll__track' : null">
       <div :class="theme.container">
         <div v-if="columns && columns.length && stickyHeader && hasScrollArea" :class="[theme.header, theme.headerRow]">
           <template v-for="col in columns" :key="'h-'+col.key">
-            <div :class="[theme.headerCell, colClass(col)]">
+              <div :class="[theme.headerCell, colClass(col)]">
               <slot :name="'header.'+col.key" :col="col">{{ col.label }}</slot>
             </div>
           </template>
@@ -349,6 +385,8 @@ defineExpose({ bodyEl, containerEl })
              <button v-if="hasMore" class="inline-flex items-center gap-2 border border-zinc-300 px-4 py-2 text-sm rounded hover:bg-zinc-50" :disabled="loading" @click="maybeEmitLoad">Load more</button>
              <div v-else class="text-xs text-zinc-500">No more rows</div>
           </div>
+        </div>
+      </div>
         </div>
       </div>
     </div>
