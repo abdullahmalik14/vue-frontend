@@ -1,6 +1,6 @@
 <template>
   <!-- CPR order chat bubble group — incoming (Figma 14:185696 / 734) or outgoing (14:185706 / 746) -->
-  <div
+  <div data-component="cpr-chat-message"
     class="flex w-full flex-col gap-2"
     :class="outgoing ? 'items-end' : 'items-start'"
   >
@@ -22,11 +22,11 @@
         class="inline-flex shrink-0 items-center gap-1"
       >
         <img
-          :src="subscriberIcon"
+          :src="subscriberIcon || subscriberFallback"
           alt=""
           class="size-3 shrink-0 object-contain"
         />
-        <span class="text-[10px] font-semibold leading-[18px] text-[#FB5BA2]">
+        <span class="text-[10px] font-semibold leading-[18px] text-[#fb5ba2]">
           SUBSCRIBER
         </span>
       </span>
@@ -44,7 +44,7 @@
         :key="index"
         class="w-max max-w-[400px] min-w-[80px] p-3 text-base leading-normal tracking-[0.04px] text-[#0C111D]"
         :class="outgoing
-          ? 'rounded-bl-[25px] rounded-tl-[25px] rounded-tr-[25px] bg-[#FCFCFD] shadow-[0_0_9px_rgba(88,85,249,0.1)] backdrop-blur-[5px] dark:bg-[#1e2022] dark:text-[#dbd8d3]'
+          ? 'rounded-bl-[25px] rounded-tl-[25px] rounded-tr-[25px] bg-[#FCFCFD] shadow-[0_0_9px_rgba(88,85,249,0.1)] backdrop-blur-[5px] dark:bg-[#1E2022] dark:text-[#dbd8d3]'
           : 'rounded-br-[25px] rounded-bl-[25px] rounded-tr-[25px] bg-[#07F468]'"
       >
         {{ text }}
@@ -73,6 +73,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useAssetUrl } from '@/composables/useAssetUrl.js';
 
 const props = defineProps({
   /** Incoming = other party (left, green). Outgoing = you (right, white). */
@@ -104,9 +105,10 @@ const props = defineProps({
   },
   subscriberIcon: {
     type: String,
-    default: '/dev/cdn/remote/GQFhzHdh-logo-bg.webp',
+    default: '',
   },
 });
 
+const subscriberFallback = useAssetUrl('plan.icon.logoBg').url;
 const outgoing = computed(() => props.side === 'outgoing');
 </script>

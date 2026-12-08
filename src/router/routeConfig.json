@@ -480,7 +480,7 @@
   {
     "slug": "/dashboard/cpr-components",
     "section": "dashboard-global",
-    "componentPath": "@/dev/components/CprComponents/CprComponentsPage.vue",
+    "componentPath": "@/dev/components/cpr-components/CprComponentsPage.vue",
     "requiresAuth": false,
     "supportedRoles": [
       "all"
