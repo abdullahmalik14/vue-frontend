@@ -4447,16 +4447,33 @@
         "handlePrincess": "{'@'}princesscarrotpop",
         "date22Jan2022": "22 Jan 2022"
       },
+      "setting": {
+        "back": "Back",
+        "editClips": "Edit Forms - Clips",
+        "descriptionError": "Add a description before saving.",
+        "minutes10": "10 minutes",
+        "minutes30": "30 minutes",
+        "minutes60": "60 minutes"
+      },
+      "header": {
+        "setting": "Custom Request Setting",
+        "blockedUsers": "Blocked users",
+        "search": "Search..."
+      },
       "filter": {
         "label": "Order type",
         "all": "All orders",
         "kinks": "Kinks",
         "clips": "Clips"
       },
+      "blockFrom": "Block {handle} from:",
+      "cancelConfirm": "Are you sure you want to Cancel this order?",
       "menu": {
         "viewOrder": "View order",
         "requestDecline": "Request decline order",
         "blockUser": "Block user",
+        "cancelOrder": "Cancel order",
+        "report": "Report",
         "more": "More actions"
       }
     },

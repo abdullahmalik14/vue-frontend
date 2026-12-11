@@ -1846,13 +1846,13 @@
     class="flex w-full flex-col gap-6 bg-[#F9FAFB] px-4 pb-10 md:px-8 dark:bg-[#0C111D]"
   >
     <div class="flex w-full flex-col flex-wrap items-start gap-8 lg:flex-row">
-      <BlockUserFromPopup />
-      <RequestDeclineOrderConfirmPopup />
+      <BlockUserFromPopup inline />
+      <RequestDeclineOrderConfirmPopup inline />
     </div>
   </section>
 
   <section class="flex w-full flex-col bg-[#1C1917] px-4 pb-10 md:px-8">
-    <CprReportLoggedInPopup />
+    <CprReportLoggedInPopup inline />
   </section>
 
   <section

@@ -7,7 +7,7 @@
         v-for="row in tableRows"
         :key="row.id"
         class="relative touch-pan-y overflow-hidden border-l-2 border-solid bg-white dark:bg-[#181a1b]"
-        :class="mobileBorderClass"
+        :class="mobileBorderClass(row)"
         @touchstart.passive="onSwipeStart($event, row)"
         @touchmove="onSwipeMove"
         @touchend="onSwipeEnd"
@@ -46,9 +46,9 @@
             <div class="flex items-start gap-2.5">
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div class="flex items-center gap-1">
-                  <img :src="flowTheme.icon" alt="" class="size-4 shrink-0 object-contain" />
+                  <img :src="themeFor(row).icon" alt="" class="size-4 shrink-0 object-contain" />
                   <span class="text-sm font-medium leading-5 text-[#0C111D] dark:text-[#dbd8d3]">
-                    {{ flowTheme.label }}
+                    {{ themeFor(row).label }}
                   </span>
                   <span class="text-sm font-medium leading-5 text-[#0C111D] dark:text-[#dbd8d3]">
                     {{ shownOrderId(row.orderId) }}
@@ -243,10 +243,10 @@
         <div class="flex h-14 w-full min-w-0 items-stretch">
           <div
             class="flex w-[3.25rem] shrink-0 items-center justify-center p-2.5 md:w-14"
-            :class="flowTheme.stripClass"
+            :class="themeFor(row).stripClass"
           >
             <img
-              :src="flowTheme.icon"
+              :src="themeFor(row).icon"
               alt=""
               class="size-[30px] shrink-0 object-contain"
             />
@@ -254,13 +254,13 @@
           <div class="flex min-w-0 flex-1 flex-col justify-center gap-0 px-2 py-1.5">
             <span
               class="w-full truncate text-xs font-semibold leading-[18px]"
-              :style="{ color: flowTheme.textColor }"
+              :style="{ color: themeFor(row).textColor }"
             >
-              {{ flowTheme.label }}
+              {{ themeFor(row).label }}
             </span>
             <span
               class="w-full truncate text-xs font-normal leading-[18px]"
-              :style="{ color: flowTheme.textColor }"
+              :style="{ color: themeFor(row).textColor }"
             >
               {{ shownOrderId(row.orderId) }}
             </span>
@@ -413,6 +413,7 @@
             />
           </button>
           <CprOrderRowMoreMenu
+            :role="role"
             :more-icon="src(assets.more)"
             :more-aria-label="moreAriaLabel"
             @action="onRowMoreAction($event, row)"
@@ -478,7 +479,7 @@ const props = defineProps({
   flow: {
     type: String,
     required: true,
-    validator: (v) => ['kinks', 'clips'].includes(v),
+    validator: (v) => ['kinks', 'clips', 'all'].includes(v),
   },
   rows: {
     type: Array,
@@ -515,18 +516,24 @@ const columns = computed(() =>
   }),
 );
 
-const flowTheme = computed(() => {
-  const theme = flowVisual[props.flow];
+function rowFlow(row) {
+  if (row?.flow === 'clips' || row?.flow === 'kinks') return row.flow;
+  return props.flow === 'clips' ? 'clips' : 'kinks';
+}
+
+function themeFor(row) {
+  const flow = rowFlow(row);
+  const theme = flowVisual[flow];
   return {
     ...theme,
     icon: src(theme.icon),
-    label: t(`customRequest.orders.flow.${props.flow}`),
+    label: t(`customRequest.orders.flow.${flow}`),
   };
-});
+}
 
-const mobileBorderClass = computed(() =>
-  props.flow === 'clips' ? 'border-l-[#22CCEE]' : 'border-l-[#FF4405]',
-);
+function mobileBorderClass(row) {
+  return rowFlow(row) === 'clips' ? 'border-l-[#22CCEE]' : 'border-l-[#FF4405]';
+}
 
 const swipeActions = computed(() => (
   props.role === 'fan'
@@ -642,9 +649,25 @@ const partyAvatar = computed(() =>
   src(props.role === 'model' ? assets.avatarFan : assets.avatarCreator),
 );
 
+function tagFlow(rows, flow) {
+  return rows.map((row) => ({
+    ...row,
+    flow,
+    id: props.flow === 'all' ? `${flow}-${row.id}` : row.id,
+  }));
+}
+
 const tableRows = computed(() => {
-  if (props.rows?.length) return props.rows;
-  return getDemoOrderRows(props.role, props.flow);
+  if (Array.isArray(props.rows)) {
+    return props.rows.map((row) => ({ ...row, flow: row.flow || rowFlow(row) }));
+  }
+  if (props.flow === 'all') {
+    return [
+      ...tagFlow(getDemoOrderRows(props.role, 'kinks'), 'kinks'),
+      ...tagFlow(getDemoOrderRows(props.role, 'clips'), 'clips'),
+    ];
+  }
+  return tagFlow(getDemoOrderRows(props.role, props.flow), props.flow);
 });
 
 const chatAriaLabel = computed(() => t('customRequest.orders.aria.openChat'));
@@ -657,7 +680,7 @@ function onRowMoreAction(action, row) {
 }
 
 function statusFor(row) {
-  const visual = getStatusVisual(props.role, props.flow, row.statusKey);
+  const visual = getStatusVisual(props.role, rowFlow(row), row.statusKey);
   if (!visual) return null;
   return {
     ...visual,

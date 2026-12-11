@@ -1,7 +1,22 @@
 <template>
-  <!-- Block @user from options (Figma 14:199612) — UI only -->
+  <!-- Block @user from options (Figma 14:199612) -->
+  <Teleport to="body">
+    <div
+      v-if="!inline && modelValue"
+      class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+      aria-hidden="true"
+      @click="emit('update:modelValue', false)"
+    />
+  </Teleport>
+
+  <BasePopup
+    v-if="!inline"
+    :model-value="modelValue"
+    :popup-config="popupConfig"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
   <div data-component="block-user-from-popup"
-    class="flex w-full max-w-[512px] flex-col gap-6 rounded-[5px] bg-[rgba(255,255,255,0.9)] p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90"
+    class="flex w-full flex-col gap-6 rounded-[5px] bg-[rgba(255,255,255,0.9)] p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90"
   >
     <div class="flex w-full items-start justify-between gap-2">
       <p
@@ -13,7 +28,7 @@
         type="button"
         class="inline-flex size-6 shrink-0 items-center justify-center border-0 bg-transparent p-0 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         :aria-label="closeAriaLabel || t('customRequest.copy.p004')"
-        @click="emit('close')"
+        @click="onClose"
       >
         <img :src="assets.close" alt="" class="size-6 object-contain" />
       </button>
@@ -83,21 +98,26 @@
       :disabled="!hasSelection"
       custom-class="!w-full !min-w-0 !max-w-none"
       :wrapper-overrides="btnWrappers"
-      @click="emit('save', { ...selection })"
+      @click="onSave"
     />
   </div>
+  </BasePopup>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 import { computed, reactive } from 'vue';
+import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import { useCprSrcMap } from './cprAssets.js';
 import CheckboxGroup from '@/components/forms/checkboxes/CheckboxGroup.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 
 const { t } = useI18n();
 
-defineProps({
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  /** Gallery preview: render the card in place, without BasePopup. */
+  inline: { type: Boolean, default: false },
   title: {
     type: String,
     default: '',
@@ -108,7 +128,34 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['close', 'save']);
+const emit = defineEmits(['update:modelValue', 'close', 'save']);
+
+const popupConfig = {
+  actionType: 'popup',
+  position: 'center',
+  customEffect: 'instant',
+  speed: '0ms',
+  closeSpeed: '0ms',
+  closeEffect: 'instant',
+  shouldShowOverlay: false,
+  forceZIndex: 22000,
+  shouldCloseOnOutsideClick: false,
+  shouldCloseOnEscape: true,
+  shouldLockBodyScroll: true,
+  scrollable: false,
+  width: { '<640': '100%', default: '512px' },
+  height: { default: 'auto' },
+};
+
+function onClose() {
+  emit('close');
+  emit('update:modelValue', false);
+}
+
+function onSave() {
+  emit('save', { ...selection });
+  emit('update:modelValue', false);
+}
 
 const assets = useCprSrcMap({
   close: 'block-from-close-x.svg',

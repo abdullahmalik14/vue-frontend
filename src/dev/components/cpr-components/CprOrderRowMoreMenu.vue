@@ -28,9 +28,10 @@
         :aria-label="menuAriaLabel"
       >
         <div
-          v-for="item in menuItems"
+          v-for="(item, index) in menuItems"
           :key="item.action"
           class="flex w-full items-center py-px"
+          :class="role === 'fan' && index === 0 ? 'border-b border-[#EAECF0] dark:border-[#353a3c]' : ''"
         >
           <button
             type="button"
@@ -79,6 +80,10 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  role: {
+    type: String,
+    default: 'model',
+  },
 });
 
 const emit = defineEmits(['action']);
@@ -87,30 +92,54 @@ const menuIcons = useCprSrcMap({
   viewOrder: 'order-more-file-search-02.svg',
   requestDecline: 'order-more-slash-circle-01.svg',
   blockUser: 'order-more-user-x-02.svg',
+  report: 'order-more-annotation-alert.svg',
 });
 
 const menuAriaLabel = computed(() => props.moreAriaLabel || t('customRequest.orders.menu.more'));
 
-const menuItems = computed(() => [
-  {
-    action: 'viewOrder',
-    label: t('customRequest.orders.menu.viewOrder'),
-    icon: menuIcons.value.viewOrder,
-    tone: 'default',
-  },
-  {
-    action: 'requestDecline',
-    label: t('customRequest.orders.menu.requestDecline'),
-    icon: menuIcons.value.requestDecline,
-    tone: 'danger',
-  },
-  {
-    action: 'blockUser',
-    label: t('customRequest.orders.menu.blockUser'),
-    icon: menuIcons.value.blockUser,
-    tone: 'danger',
-  },
-]);
+const menuItems = computed(() => (
+  props.role === 'fan'
+    ? [
+        {
+          action: 'viewOrder',
+          label: t('customRequest.orders.menu.viewOrder'),
+          icon: menuIcons.value.viewOrder,
+          tone: 'default',
+        },
+        {
+          action: 'cancelOrder',
+          label: t('customRequest.orders.menu.cancelOrder'),
+          icon: menuIcons.value.requestDecline,
+          tone: 'danger',
+        },
+        {
+          action: 'report',
+          label: t('customRequest.orders.menu.report'),
+          icon: menuIcons.value.report,
+          tone: 'danger',
+        },
+      ]
+    : [
+        {
+          action: 'viewOrder',
+          label: t('customRequest.orders.menu.viewOrder'),
+          icon: menuIcons.value.viewOrder,
+          tone: 'default',
+        },
+        {
+          action: 'requestDecline',
+          label: t('customRequest.orders.menu.requestDecline'),
+          icon: menuIcons.value.requestDecline,
+          tone: 'danger',
+        },
+        {
+          action: 'blockUser',
+          label: t('customRequest.orders.menu.blockUser'),
+          icon: menuIcons.value.blockUser,
+          tone: 'danger',
+        },
+      ]
+));
 
 const triggerRef = ref(null);
 const dropdownRef = ref(null);

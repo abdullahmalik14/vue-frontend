@@ -1,0 +1,378 @@
+<template>
+  <section data-component="cpr-custom-request-setting" class="flex min-w-0 flex-col gap-6">
+    <template v-if="engine.step === CPR_SETTING_STEP.list">
+      <button
+        type="button"
+        class="inline-flex w-fit items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-[#667085] outline-none dark:text-[#9e9589]"
+        @click="emit('close')"
+      >
+        <img :src="icons.back" alt="" class="size-4 object-contain" />
+        {{ t('customRequest.orders.setting.back') }}
+      </button>
+
+      <h1 class="text-[30px] font-medium leading-[38px] text-[#475467] dark:text-[#b1aaa0]">
+        {{ t('customRequest.orders.header.setting') }}
+      </h1>
+
+      <CprCustomRequestSettingPanel layout="row">
+        <CheckboxSwitch
+          id="cpr-fan-custom-request-form"
+          :model-value="engine.state.allowFanCustomRequestForm"
+          theme="cprSettingToggle"
+          label=""
+          @update:model-value="engine.setState('allowFanCustomRequestForm', $event)"
+        />
+        <div class="flex min-w-0 flex-col gap-2">
+          <p class="text-xl font-semibold leading-[30px] text-[#0C111D] dark:text-[#dbd8d3]">
+            {{ t('customRequest.copy.p364') }}
+          </p>
+          <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p365') }}
+          </p>
+        </div>
+      </CprCustomRequestSettingPanel>
+
+      <CprCustomRequestSettingPanel layout="stack">
+        <p class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]">
+          {{ t('customRequest.copy.p366') }}
+        </p>
+        <CprCustomRequestFormRow
+          :title="t('customRequest.copy.p288')"
+          :icon="icons.kinks"
+          thumbnail-class="bg-[#FEE8D6]"
+          @edit="openForm('kinks')"
+        />
+        <CprCustomRequestFormRow
+          :title="t('customRequest.copy.p289')"
+          :icon="icons.clips"
+          thumbnail-class="bg-[rgba(197,255,241,0.9)]"
+          :icon-class="CPR_FLOW_FIELD_ICON_CLASS.clips"
+          @edit="openForm('clips')"
+        />
+      </CprCustomRequestSettingPanel>
+    </template>
+
+    <template v-else>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-[#667085] outline-none dark:text-[#9e9589]"
+          @click="engine.goToStep(CPR_SETTING_STEP.list)"
+        >
+          <img :src="icons.back" alt="" class="size-4 object-contain" />
+          {{ t('customRequest.orders.setting.back') }}
+        </button>
+        <div class="flex items-center gap-[26px]">
+          <DashboardPrimaryButton
+            theme="cprFormEditCancel"
+            :text="t('customRequest.copy.p304')"
+            :wrapper-overrides="btnWrappers"
+            @click="engine.goToStep(CPR_SETTING_STEP.list)"
+          />
+          <DashboardPrimaryButton
+            theme="cprFormEditSave"
+            :text="t('customRequest.copy.p029')"
+            :wrapper-overrides="btnWrappers"
+            @click="onSave"
+          />
+        </div>
+      </div>
+
+      <div class="flex w-full flex-col items-start gap-8 lg:flex-row">
+        <div class="flex min-w-0 flex-1 flex-col gap-6">
+          <p class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]">
+            {{ editTitle }}
+          </p>
+
+          <QuillEditor
+            :key="formKey"
+            :model-value="activeForm.description"
+            :placeholder="t('customRequest.copy.p291')"
+            @update:model-value="engine.setState(`${formKey}.description`, $event)"
+          />
+          <p
+            v-if="engine.step === CPR_SETTING_STEP.editClipsError"
+            class="text-sm font-normal leading-5 text-[#F04438]"
+          >
+            {{ t('customRequest.orders.setting.descriptionError') }}
+          </p>
+
+          <div class="flex w-full flex-col gap-2">
+            <p class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]">
+              {{ t('customRequest.copy.p368') }}
+            </p>
+            <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
+              {{ t('customRequest.copy.p369') }}
+            </p>
+          </div>
+
+          <CprCustomRequestFormBlockPanel>
+            <p class="w-full text-2xl font-semibold leading-8 text-[#344054] dark:text-[#bdb8af]">
+              {{ t('customRequest.copy.p370') }}
+            </p>
+            <CprCustomRequestDeliveryPriceRow
+              v-for="week in deliveryWeeks"
+              :key="week.key"
+              :model-value="activeForm.delivery[week.key]"
+              :label="t(week.labelKey)"
+              @update:model-value="engine.setState(`${formKey}.delivery.${week.key}`, $event)"
+            />
+            <template #footer>
+              <DashboardPrimaryButton
+                theme="cprSettingsAddLink"
+                :text="t('customRequest.copy.p300')"
+                :left-icon="icons.plus"
+                :wrapper-overrides="btnWrappers"
+              />
+            </template>
+          </CprCustomRequestFormBlockPanel>
+
+          <CprCustomRequestFormBlockPanel v-if="formKey === 'clips'">
+            <p class="w-full text-2xl font-semibold leading-8 text-[#344054] dark:text-[#bdb8af]">
+              {{ t('customRequest.copy.p437') }}
+            </p>
+            <CprCustomRequestDeliveryPriceRow
+              v-for="length in videoLengths"
+              :key="length.key"
+              :model-value="activeForm.videoLength[length.key]"
+              :label="t(length.labelKey)"
+              @update:model-value="engine.setState(`clips.videoLength.${length.key}`, $event)"
+            />
+            <CprCustomRequestOptionRow
+              v-for="option in activeForm.videoLengthExtras"
+              :key="option.id"
+              :name="option.name"
+              :price="option.price"
+              show-remove
+              @update:name="updateListItem('videoLengthExtras', option.id, 'name', $event)"
+              @update:price="updateListItem('videoLengthExtras', option.id, 'price', $event)"
+              @remove="removeListItem('videoLengthExtras', option.id)"
+            />
+            <template #footer>
+              <DashboardPrimaryButton
+                theme="cprSettingsAddLink"
+                :text="t('customRequest.copy.p300')"
+                :left-icon="icons.plus"
+                :wrapper-overrides="btnWrappers"
+                @click="addVideoLengthExtra"
+              />
+            </template>
+          </CprCustomRequestFormBlockPanel>
+
+          <div class="flex w-full flex-col gap-2">
+            <p class="text-2xl font-semibold leading-8 text-[#667085] dark:text-[#9e9589]">
+              {{ t('customRequest.copy.p371') }}
+            </p>
+            <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
+              {{ t('customRequest.copy.p372') }}
+            </p>
+          </div>
+
+          <CprCustomRequestFormBlockPanel>
+            <CprCustomRequestOptionRow
+              v-for="option in activeForm.options"
+              :key="option.id"
+              :name="option.name"
+              :price="option.price"
+              :show-remove="activeForm.options.length > 1"
+              @update:name="updateListItem('options', option.id, 'name', $event)"
+              @update:price="updateListItem('options', option.id, 'price', $event)"
+              @remove="removeListItem('options', option.id)"
+            />
+            <template #footer>
+              <DashboardPrimaryButton
+                theme="cprSettingsAddLink"
+                :text="t('customRequest.copy.p303')"
+                :left-icon="icons.plus"
+                :wrapper-overrides="btnWrappers"
+                @click="addOption"
+              />
+            </template>
+          </CprCustomRequestFormBlockPanel>
+        </div>
+
+        <CprCustomRequestFormPreview
+          class="w-full shrink-0 lg:sticky lg:top-6 lg:w-[531px]"
+          :flow="previewFlow"
+          :intro-text="previewIntro"
+          :options="previewOptions"
+          :delivery-options="previewDeliveryOptions"
+          :video-length-options="previewVideoLengthOptions"
+          delivery="4w-free"
+          video-length="5m-paid"
+          @update:flow="onPreviewFlow"
+        />
+      </div>
+    </template>
+  </section>
+</template>
+
+<script setup>
+import { computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import CheckboxSwitch from '@/components/forms/checkboxes/CheckboxSwitch.vue';
+import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
+import QuillEditor from '@/components/forms/inputs/QuillEditor.vue';
+import CprCustomRequestSettingPanel from '@/dev/components/cpr-components/CprCustomRequestSettingPanel.vue';
+import CprCustomRequestFormRow from '@/dev/components/cpr-components/CprCustomRequestFormRow.vue';
+import CprCustomRequestFormBlockPanel from '@/dev/components/cpr-components/CprCustomRequestFormBlockPanel.vue';
+import CprCustomRequestDeliveryPriceRow from '@/dev/components/cpr-components/CprCustomRequestDeliveryPriceRow.vue';
+import CprCustomRequestOptionRow from '@/dev/components/cpr-components/CprCustomRequestOptionRow.vue';
+import CprCustomRequestFormPreview from '@/dev/components/cpr-components/CprCustomRequestFormPreview.vue';
+import { useCprSrcMap } from '@/dev/components/cpr-components/cprAssets.js';
+import { CPR_FLOW_FIELD_ICON_CLASS } from '@/dev/components/cpr-components/cprFlowTheme.js';
+import {
+  CPR_SETTING_STEP,
+  createCustomRequestSettingEngine,
+} from '@/dev/utils/customRequest/customRequestSetting.flow.js';
+
+const emit = defineEmits(['close']);
+const { t } = useI18n();
+
+const engine = createCustomRequestSettingEngine();
+
+const icons = useCprSrcMap({
+  back: 'arrow-left.svg',
+  kinks: 'kinks-form-triangle.svg',
+  clips: 'film-02.svg',
+  plus: 'plus-square.svg',
+});
+
+const btnWrappers = [
+  { target: 'wrapper1', addClass: '!contents' },
+  { target: 'wrapper2', addClass: '!contents' },
+];
+
+const deliveryWeeks = [
+  { key: 'week1', labelKey: 'customRequest.copy.p293' },
+  { key: 'week2', labelKey: 'customRequest.copy.p295' },
+  { key: 'week3', labelKey: 'customRequest.copy.p297' },
+  { key: 'week4', labelKey: 'customRequest.copy.p299' },
+];
+
+const videoLengths = [
+  { key: 'min5', labelKey: 'customRequest.copy.p389' },
+  { key: 'min10', labelKey: 'customRequest.orders.setting.minutes10' },
+  { key: 'min30', labelKey: 'customRequest.orders.setting.minutes30' },
+  { key: 'min60', labelKey: 'customRequest.orders.setting.minutes60' },
+];
+
+const formKey = computed(() => (
+  engine.step === CPR_SETTING_STEP.editKinks ? 'kinks' : 'clips'
+));
+
+const activeForm = computed(() => engine.state[formKey.value]);
+
+const editTitle = computed(() => (
+  engine.step === CPR_SETTING_STEP.editKinks
+    ? t('customRequest.copy.p367')
+    : t('customRequest.orders.setting.editClips')
+));
+
+const previewFlow = computed(() => (
+  engine.step === CPR_SETTING_STEP.editKinks ? 'kinks' : 'clips'
+));
+
+const previewIntro = computed(() => (
+  previewFlow.value === 'kinks'
+    ? t('customRequest.copy.p405')
+    : t('customRequest.copy.p406')
+));
+
+const previewDeliveryOptions = computed(() => [
+  {
+    value: '4w-free',
+    label: t('customRequest.copy.p379'),
+    price: t('customRequest.copy.p388'),
+  },
+]);
+
+const previewVideoLengthOptions = computed(() => [
+  {
+    value: '5m-paid',
+    label: t('customRequest.copy.p389'),
+    price: t('customRequest.copy.p390'),
+  },
+]);
+
+const previewKinksOptions = computed(() => [
+  { id: 'peach', label: t('customRequest.copy.p391'), price: t('customRequest.copy.p392'), checked: true },
+  { id: 'orange', label: t('customRequest.copy.p393'), price: t('customRequest.copy.p392'), checked: false },
+  { id: 'mango', label: t('customRequest.copy.p394'), price: t('customRequest.copy.p392'), checked: false },
+]);
+
+const previewClipsOptions = computed(() => [
+  { id: 'cosplay', label: t('customRequest.copy.p395'), price: t('customRequest.copy.p392'), checked: true },
+  { id: 'socks', label: t('customRequest.copy.p396'), price: t('customRequest.copy.p392'), checked: false },
+  { id: 'stockings', label: t('customRequest.copy.p397'), price: t('customRequest.copy.p392'), checked: false },
+]);
+
+const previewOptions = computed(() => (
+  previewFlow.value === 'kinks' ? previewKinksOptions.value : previewClipsOptions.value
+));
+
+onMounted(() => {
+  engine.initialize({ fromUrl: false });
+  engine.setState('kinks.options', [
+    { id: '1', name: t('customRequest.copy.p619'), price: '50' },
+    { id: '2', name: t('customRequest.copy.p620'), price: '20' },
+    { id: '3', name: t('customRequest.copy.p621'), price: '50' },
+  ], { silent: true });
+  engine.setState('kinks.description', t('customRequest.copy.p618'), { silent: true });
+  engine.setState('clips.description', t('customRequest.copy.p406'), { silent: true });
+  engine.setState('clips.options', [
+    { id: '1', name: t('customRequest.copy.p395'), price: '50' },
+    { id: '2', name: t('customRequest.copy.p396'), price: '20' },
+    { id: '3', name: t('customRequest.copy.p397'), price: '50' },
+  ], { silent: true });
+});
+
+function openForm(flow) {
+  engine.goToStep(flow === 'kinks' ? CPR_SETTING_STEP.editKinks : CPR_SETTING_STEP.editClips);
+}
+
+function onPreviewFlow(next) {
+  if (next === previewFlow.value) return;
+  openForm(next);
+}
+
+function plainText(value) {
+  return String(value || '').replace(/<[^>]*>/g, '').trim();
+}
+
+function onSave() {
+  if (formKey.value === 'clips' && !plainText(engine.getState('clips.description'))) {
+    engine.goToStep(CPR_SETTING_STEP.editClipsError);
+    return;
+  }
+  engine.goToStep(CPR_SETTING_STEP.list);
+}
+
+function updateListItem(listKey, id, field, value) {
+  const next = activeForm.value[listKey].map((option) => (
+    option.id === id ? { ...option, [field]: value } : option
+  ));
+  engine.setState(`${formKey.value}.${listKey}`, next);
+}
+
+function removeListItem(listKey, id) {
+  engine.setState(
+    `${formKey.value}.${listKey}`,
+    activeForm.value[listKey].filter((option) => option.id !== id),
+  );
+}
+
+function addOption() {
+  engine.setState(`${formKey.value}.options`, [
+    ...activeForm.value.options,
+    { id: `${Date.now()}`, name: '', price: '' },
+  ]);
+}
+
+function addVideoLengthExtra() {
+  engine.setState('clips.videoLengthExtras', [
+    ...activeForm.value.videoLengthExtras,
+    { id: `${Date.now()}`, name: '', price: '' },
+  ]);
+}
+</script>

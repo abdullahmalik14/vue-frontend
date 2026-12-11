@@ -4230,16 +4230,33 @@
         "handlePrincess": "{'@'}princesscarrotpop",
         "date22Jan2022": "22 Th1 2022"
       },
+      "setting": {
+        "back": "Quay lại",
+        "editClips": "Sửa biểu mẫu - Clips",
+        "descriptionError": "Hãy thêm mô tả trước khi lưu.",
+        "minutes10": "10 phút",
+        "minutes30": "30 phút",
+        "minutes60": "60 phút"
+      },
+      "header": {
+        "setting": "Cài đặt Custom Request",
+        "blockedUsers": "Người dùng bị chặn",
+        "search": "Tìm kiếm..."
+      },
       "filter": {
         "label": "Loại đơn",
         "all": "Tất cả đơn",
         "kinks": "Kinks",
         "clips": "Clips"
       },
+      "blockFrom": "Chặn {handle} khỏi:",
+      "cancelConfirm": "Bạn có chắc muốn hủy đơn này?",
       "menu": {
         "viewOrder": "Xem đơn",
         "requestDecline": "Yêu cầu từ chối đơn",
         "blockUser": "Chặn người dùng",
+        "cancelOrder": "Hủy đơn",
+        "report": "Báo cáo",
         "more": "Thêm thao tác"
       }
     },

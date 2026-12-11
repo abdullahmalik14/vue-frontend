@@ -62,32 +62,35 @@ class ApiWrapper {
 
         const executeRequest = async () => {
             const endpointStr = String(endpoint || '');
-            // Cart mock lives in mockCartBackend (window.fetch patch). Always hit fetch for /cart/.
+            // Cart and orders mocks live in window.fetch patches. Always hit fetch for those paths.
             const isCartEndpoint =
                 endpointStr.includes('/cart/') || endpointStr.includes('/carts/');
-            const forceFetchForCart = isCartEndpoint;
-            const resolvedUseRealApi = forceFetchForCart ? true : useRealApi;
+            const isOrdersEndpoint = endpointStr.includes('/orders/');
+            const forceFetchForMock = isCartEndpoint || isOrdersEndpoint;
+            const resolvedUseRealApi = forceFetchForMock ? true : useRealApi;
 
             if (isDebug) {
                 console.log(`🔌 [ApiWrapper] Request: ${method} ${endpoint}`, {
-                    mode: forceFetchForCart
-                        ? 'CART (fetch → mockCartBackend)'
-                        : resolvedUseRealApi
-                            ? 'ONLINE (Real API)'
-                            : 'OFFLINE (MockApi via APIHandler)',
+                    mode: isOrdersEndpoint
+                        ? 'ORDERS (fetch → mockOrdersBackend)'
+                        : isCartEndpoint
+                            ? 'CART (fetch → mockCartBackend)'
+                            : resolvedUseRealApi
+                                ? 'ONLINE (Real API)'
+                                : 'OFFLINE (MockApi via APIHandler)',
                     data,
                 });
             }
 
             const APIHandlerClass = APIHandler;
             const handler = new APIHandlerClass({
-                apiBaseUrl: forceFetchForCart ? '' : apiConfig.apiHandler.defaultBaseUrl,
+                apiBaseUrl: forceFetchForMock ? '' : apiConfig.apiHandler.defaultBaseUrl,
                 mockApi: this.mockApi,
                 useMockApi: !resolvedUseRealApi,
             });
 
             const apiParams = {
-                apiBaseUrl: forceFetchForCart
+                apiBaseUrl: forceFetchForMock
                     ? (endpointStr.startsWith('http') ? endpointStr : endpointStr)
                     : resolvedUseRealApi
                         ? (endpointStr.startsWith('http') ? endpointStr : `${apiConfig.apiHandler.defaultBaseUrl}${endpointStr}`)

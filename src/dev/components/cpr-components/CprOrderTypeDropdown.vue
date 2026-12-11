@@ -112,7 +112,7 @@ const menuOpen = ref(false);
 /** Figma 14:199307 — panel + list item padding (px 10, py 9, icon 16, gap 8) */
 const dropdownConfig = {
   trigger: 'click',
-  align: 'left',
+  align: 'right',
   positionMode: 'below',
   offset: 8,
   width: 168,

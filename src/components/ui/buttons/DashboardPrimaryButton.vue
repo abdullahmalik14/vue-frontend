@@ -802,9 +802,9 @@ const dashboardPrimaryButtonThemes = {
   cprReportSend: {
     variant: "none",
     textClass:
-      "!text-xl !font-semibold !leading-[30px] !uppercase !text-[#0C111D] group-hover:enabled:!text-[#07F468] group-disabled:!text-white/30",
+      "!text-xl !font-semibold !leading-[30px] !uppercase !text-[#0C111D] enabled:hover:!text-[#07F468] group-disabled:!text-white/30",
     customClass:
-      "group flex h-16 min-h-16 w-full min-w-0 flex-1 items-center justify-center border-none px-4 outline-none cursor-pointer enabled:bg-[#07F468] enabled:hover:bg-black disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-white/20 disabled:opacity-100 [&>span]:!justify-center",
+      "group flex h-16 min-h-16 w-full min-w-0 flex-1 items-center justify-center border-none px-4 outline-none cursor-pointer enabled:bg-[#07F468] disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-white/20 disabled:opacity-100 [&>span]:!justify-center",
   },
   /** CPR Block @user from — SAVE (Figma 14:199612; disabled = grey tint) */
   cprBlockUserFromSave: {
