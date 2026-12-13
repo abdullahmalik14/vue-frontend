@@ -17,6 +17,7 @@ function emptyForm() {
       week3: '10',
       week4: '0',
     },
+    deliveryExtras: [],
     options: [
       { id: '1', name: '', price: '50' },
       { id: '2', name: '', price: '20' },

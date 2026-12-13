@@ -16,6 +16,7 @@ import {
   createSectionCssBuilderPlugin,
   createSyncAssetMapPlugin,
 } from './build/vite/index.js';
+import { createCprLiveOrdersDevPlugin } from './build/vite/cprLiveOrdersDevPlugin.js';
 import { sha256HexFromText } from './build/vite/manifestIntegrityNode.js';
 
 const assetMapSourcePath = fileURLToPath(new URL('./src/config/assetMap.json', import.meta.url));
@@ -41,6 +42,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Plugins
     plugins: [
+      createCprLiveOrdersDevPlugin(),
       createSyncAssetMapPlugin(),
       vue(),
       vueDevTools(),

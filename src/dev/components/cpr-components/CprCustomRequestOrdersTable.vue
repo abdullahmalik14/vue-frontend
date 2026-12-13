@@ -155,6 +155,7 @@
                   :right-icon="actionConfig(row).rightIcon"
                   :left-icon-class="actionConfig(row).leftIconClass"
                   :right-icon-class="actionConfig(row).rightIconClass"
+                  @click="emit('row-action', { action: row.action, row })"
                 />
               </div>
             </div>
@@ -387,6 +388,7 @@
               :right-icon="actionConfig(row).rightIcon"
               :left-icon-class="actionConfig(row).leftIconClass"
               :right-icon-class="actionConfig(row).rightIconClass"
+              @click="emit('row-action', { action: row.action, row })"
             />
           </div>
         </div>

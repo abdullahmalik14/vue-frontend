@@ -66,12 +66,14 @@
           <DashboardPrimaryButton
             theme="cprFormEditCancel"
             :text="t('customRequest.copy.p304')"
+            :disabled="!formHasValue"
             :wrapper-overrides="btnWrappers"
             @click="engine.goToStep(CPR_SETTING_STEP.list)"
           />
           <DashboardPrimaryButton
             theme="cprFormEditSave"
             :text="t('customRequest.copy.p029')"
+            :disabled="!canSave"
             :wrapper-overrides="btnWrappers"
             @click="onSave"
           />
@@ -115,15 +117,34 @@
               :key="week.key"
               :model-value="activeForm.delivery[week.key]"
               :label="t(week.labelKey)"
+              currency-prefix="USD$"
+              :error="priceErrorMessage(activeForm.delivery[week.key])"
               @update:model-value="engine.setState(`${formKey}.delivery.${week.key}`, $event)"
+            />
+            <CprCustomRequestOptionRow
+              v-for="option in activeForm.deliveryExtras"
+              :key="option.id"
+              :name="option.name"
+              :price="option.price"
+              currency-prefix="USD$"
+              show-remove
+              :name-error="nameErrorMessage(option.name)"
+              :price-error="priceErrorMessage(option.price)"
+              @update:name="updateListItem('deliveryExtras', option.id, 'name', $event)"
+              @update:price="updateListItem('deliveryExtras', option.id, 'price', $event)"
+              @remove="removeListItem('deliveryExtras', option.id)"
             />
             <template #footer>
               <DashboardPrimaryButton
                 theme="cprSettingsAddLink"
                 :text="t('customRequest.copy.p300')"
-                :left-icon="icons.plus"
                 :wrapper-overrides="btnWrappers"
-              />
+                @click="addDeliveryExtra"
+              >
+                <template #leftIcon>
+                  <CprAddLinkIcon />
+                </template>
+              </DashboardPrimaryButton>
             </template>
           </CprCustomRequestFormBlockPanel>
 
@@ -136,6 +157,8 @@
               :key="length.key"
               :model-value="activeForm.videoLength[length.key]"
               :label="t(length.labelKey)"
+              currency-prefix="USD$"
+              :error="priceErrorMessage(activeForm.videoLength[length.key])"
               @update:model-value="engine.setState(`clips.videoLength.${length.key}`, $event)"
             />
             <CprCustomRequestOptionRow
@@ -143,7 +166,10 @@
               :key="option.id"
               :name="option.name"
               :price="option.price"
+              currency-prefix="USD$"
               show-remove
+              :name-error="nameErrorMessage(option.name)"
+              :price-error="priceErrorMessage(option.price)"
               @update:name="updateListItem('videoLengthExtras', option.id, 'name', $event)"
               @update:price="updateListItem('videoLengthExtras', option.id, 'price', $event)"
               @remove="removeListItem('videoLengthExtras', option.id)"
@@ -152,10 +178,13 @@
               <DashboardPrimaryButton
                 theme="cprSettingsAddLink"
                 :text="t('customRequest.copy.p300')"
-                :left-icon="icons.plus"
                 :wrapper-overrides="btnWrappers"
                 @click="addVideoLengthExtra"
-              />
+              >
+                <template #leftIcon>
+                  <CprAddLinkIcon />
+                </template>
+              </DashboardPrimaryButton>
             </template>
           </CprCustomRequestFormBlockPanel>
 
@@ -174,7 +203,10 @@
               :key="option.id"
               :name="option.name"
               :price="option.price"
-              :show-remove="activeForm.options.length > 1"
+              currency-prefix="USD$"
+              show-remove
+              :name-error="nameErrorMessage(option.name)"
+              :price-error="priceErrorMessage(option.price)"
               @update:name="updateListItem('options', option.id, 'name', $event)"
               @update:price="updateListItem('options', option.id, 'price', $event)"
               @remove="removeListItem('options', option.id)"
@@ -183,12 +215,32 @@
               <DashboardPrimaryButton
                 theme="cprSettingsAddLink"
                 :text="t('customRequest.copy.p303')"
-                :left-icon="icons.plus"
                 :wrapper-overrides="btnWrappers"
                 @click="addOption"
-              />
+              >
+                <template #leftIcon>
+                  <CprAddLinkIcon />
+                </template>
+              </DashboardPrimaryButton>
             </template>
           </CprCustomRequestFormBlockPanel>
+
+          <div class="flex w-full items-center justify-end gap-[26px]">
+            <DashboardPrimaryButton
+              theme="cprFormEditCancel"
+              :text="t('customRequest.copy.p304')"
+              :disabled="!formHasValue"
+              :wrapper-overrides="btnWrappers"
+              @click="engine.goToStep(CPR_SETTING_STEP.list)"
+            />
+            <DashboardPrimaryButton
+              theme="cprFormEditSave"
+              :text="t('customRequest.copy.p029')"
+              :disabled="!canSave"
+              :wrapper-overrides="btnWrappers"
+              @click="onSave"
+            />
+          </div>
         </div>
 
         <CprCustomRequestFormPreview
@@ -208,7 +260,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, defineComponent, h, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CheckboxSwitch from '@/components/forms/checkboxes/CheckboxSwitch.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
@@ -235,7 +287,26 @@ const icons = useCprSrcMap({
   back: 'arrow-left.svg',
   kinks: 'kinks-form-triangle.svg',
   clips: 'film-02.svg',
-  plus: 'plus-square.svg',
+});
+
+const CprAddLinkIcon = defineComponent({
+  name: 'CprAddLinkIcon',
+  setup() {
+    return () => h('svg', {
+      class: 'block size-4 shrink-0 self-center text-current',
+      viewBox: '0 0 16 16',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('path', {
+        d: 'M8 5.33333V10.6667M5.33333 8H10.6667M5.2 14H10.8C11.9201 14 12.4802 14 12.908 13.782C13.2843 13.5903 13.5903 13.2843 13.782 12.908C14 12.4802 14 11.9201 14 10.8V5.2C14 4.0799 14 3.51984 13.782 3.09202C13.5903 2.71569 13.2843 2.40973 12.908 2.21799C12.4802 2 11.9201 2 10.8 2H5.2C4.0799 2 3.51984 2 3.09202 2.21799C2.71569 2.40973 2.40973 2.71569 2.21799 3.09202C2 3.51984 2 4.0799 2 5.2V10.8C2 11.9201 2 12.4802 2.21799 12.908C2.40973 13.2843 2.71569 13.5903 3.09202 13.782C3.51984 14 4.0799 14 5.2 14Z',
+        stroke: 'currentColor',
+        'stroke-width': '1.25',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      }),
+    ]);
+  },
 });
 
 const btnWrappers = [
@@ -262,6 +333,55 @@ const formKey = computed(() => (
 ));
 
 const activeForm = computed(() => engine.state[formKey.value]);
+
+const PRICE_MAX = 1000;
+
+function priceErrorMessage(value) {
+  const raw = String(value ?? '').trim();
+  const amount = Number(raw);
+  if (!raw || !Number.isFinite(amount) || amount < 0 || amount > PRICE_MAX) {
+    return t('customRequest.orders.setting.priceRange');
+  }
+  return '';
+}
+
+const fieldsReady = ref(false);
+
+function nameErrorMessage(value) {
+  if (!fieldsReady.value) return '';
+  return String(value ?? '').trim() ? '' : t('customRequest.orders.setting.fieldRequired');
+}
+
+const formHasValue = computed(() => {
+  const form = activeForm.value;
+  if (!form) return false;
+  if (plainText(form.description)) return true;
+  if (Object.values(form.delivery || {}).some((value) => String(value ?? '').trim())) return true;
+  if (Object.values(form.videoLength || {}).some((value) => String(value ?? '').trim())) return true;
+  const rows = [
+    ...(form.options || []),
+    ...(form.deliveryExtras || []),
+    ...(form.videoLengthExtras || []),
+  ];
+  return rows.some((row) => String(row.name || '').trim() || String(row.price || '').trim());
+});
+
+const hasFieldErrors = computed(() => {
+  const form = activeForm.value;
+  if (!form) return false;
+  if (Object.values(form.delivery || {}).some((value) => priceErrorMessage(value))) return true;
+  if (formKey.value === 'clips' && Object.values(form.videoLength || {}).some((value) => priceErrorMessage(value))) {
+    return true;
+  }
+  const rows = [
+    ...(form.options || []),
+    ...(form.deliveryExtras || []),
+    ...(form.videoLengthExtras || []),
+  ];
+  return rows.some((row) => nameErrorMessage(row.name) || priceErrorMessage(row.price));
+});
+
+const canSave = computed(() => formHasValue.value && !hasFieldErrors.value);
 
 const editTitle = computed(() => (
   engine.step === CPR_SETTING_STEP.editKinks
@@ -325,6 +445,7 @@ onMounted(() => {
     { id: '2', name: t('customRequest.copy.p396'), price: '20' },
     { id: '3', name: t('customRequest.copy.p397'), price: '50' },
   ], { silent: true });
+  fieldsReady.value = true;
 });
 
 function openForm(flow) {
@@ -341,6 +462,7 @@ function plainText(value) {
 }
 
 function onSave() {
+  if (!canSave.value) return;
   if (formKey.value === 'clips' && !plainText(engine.getState('clips.description'))) {
     engine.goToStep(CPR_SETTING_STEP.editClipsError);
     return;
@@ -365,6 +487,13 @@ function removeListItem(listKey, id) {
 function addOption() {
   engine.setState(`${formKey.value}.options`, [
     ...activeForm.value.options,
+    { id: `${Date.now()}`, name: '', price: '' },
+  ]);
+}
+
+function addDeliveryExtra() {
+  engine.setState(`${formKey.value}.deliveryExtras`, [
+    ...(activeForm.value.deliveryExtras || []),
     { id: `${Date.now()}`, name: '', price: '' },
   ]);
 }

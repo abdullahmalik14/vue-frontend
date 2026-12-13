@@ -4453,7 +4453,12 @@
         "descriptionError": "Add a description before saving.",
         "minutes10": "10 minutes",
         "minutes30": "30 minutes",
-        "minutes60": "60 minutes"
+        "minutes60": "60 minutes",
+        "priceRange": "Please enter value between USD$0 to 1000.",
+        "fieldRequired": "This field cannot be empty."
+      },
+      "detail": {
+        "receivedOn": "Received on {date}"
       },
       "header": {
         "setting": "Custom Request Setting",
@@ -4892,7 +4897,16 @@
       "p622": "25 minutes",
       "p623": "Exclusivity",
       "p624": "Medium",
-      "p625": "Extra Large"
+      "p625": "Extra Large",
+      "p626": "Your order has been shipped!",
+      "p627": "Please check your tracking detail below.",
+      "p628": "Your order tracking detail has been shared to {'@'}fan.",
+      "p629": "This order has been marked as 'complete'.",
+      "p630": "Shipped on Sep 30 2023",
+      "p631": "EDIT REQUIREMENTS & PRICE",
+      "p632": "Total price after adjustment",
+      "p633": "SUBMIT",
+      "p634": "before adjustment"
     }
   }
 }

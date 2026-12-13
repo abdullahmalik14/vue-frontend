@@ -9,7 +9,7 @@
       </p>
       <div
         v-if="showEditButton"
-        class="shrink-0 filter drop-shadow-[2px_3px_0px_#000000] group hover:drop-shadow-[2px_3px_0px_#07F468]"
+        class="shrink-0 filter drop-shadow-[2px_3px_0px_#000000] hover:drop-shadow-[2px_3px_0px_#07F468]"
       >
         <DashboardPrimaryButton data-action="edit"
           theme="cprEditDetail"

@@ -135,6 +135,14 @@ const props = defineProps({
       { target: 'wrapper2', addClass: '!contents' },
     ],
   },
+  partyLabelText: {
+    type: String,
+    default: '',
+  },
+  messageLabelText: {
+    type: String,
+    default: '',
+  },
 });
 
 const emit = defineEmits(['open-chat']);
@@ -144,15 +152,17 @@ const isKinksFlow = computed(() => props.flow === 'kinks');
 const fieldIconClass = computed(() => CPR_FLOW_FIELD_ICON_CLASS[props.flow]);
 
 const partyLabel = computed(() => (
-  isKinksFlow.value
+  props.partyLabelText
+  || (isKinksFlow.value
     ? t('customRequest.orders.columns.to')
-    : t('customRequest.orders.columns.from')
+    : t('customRequest.orders.columns.from'))
 ));
 
 const messageLabel = computed(() => (
-  isKinksFlow.value
+  props.messageLabelText
+  || (isKinksFlow.value
     ? t('customRequest.copy.p609')
-    : t('customRequest.copy.p610')
+    : t('customRequest.copy.p610'))
 ));
 
 const messageTextClass = computed(() =>

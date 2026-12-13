@@ -351,6 +351,11 @@ const inputConfig = {
           addClass:
             "!h-auto !min-h-0 !items-center !gap-2 !px-4 !py-2 !bg-black/20 !rounded-md !border-0 !outline !outline-1 !outline-offset-[-1px] !outline-[#EAECF0]/20 !shadow-none dark:!bg-black/20 dark:!outline-[#EAECF0]/20",
         },
+        /** Border-only field — no fill, no shadow. Pass theme="transparent". */
+        transparent: {
+          addClass:
+            "!bg-transparent dark:!bg-transparent ",
+        },
       },
     },
   ],

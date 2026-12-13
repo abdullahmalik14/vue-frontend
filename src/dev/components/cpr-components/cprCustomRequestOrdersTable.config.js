@@ -762,10 +762,17 @@ const demoRowsByVariant = {
 };
 
 /**
+ * Phase 1 live-flow: keep all `demoRowsByVariant` data below, but do not feed the CPR table.
+ * Set to `true` when you need the old static demo table back.
+ */
+export const USE_STATIC_DEMO_ORDER_ROWS = false;
+
+/**
  * @param {'model' | 'fan'} role
  * @param {'kinks' | 'clips'} flow
  */
 export function getDemoOrderRows(role, flow) {
+  if (!USE_STATIC_DEMO_ORDER_ROWS) return [];
   const key = `${role}-${flow}`;
   return demoRowsByVariant[key] ? [...demoRowsByVariant[key]] : [];
 }

@@ -43,6 +43,7 @@ coverage/
 .tmp/
 temp/
 *.tmp
+.cache/
 
 # Dashboard Grok runtime state: checkpoints, backups, hash ledger.
 # Inventory reports under tools/dashboard-translate/output stay reviewable.

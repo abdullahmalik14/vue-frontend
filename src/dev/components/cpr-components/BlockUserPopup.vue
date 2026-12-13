@@ -1,7 +1,7 @@
 <template>
   <!-- Blocked user list — one responsive UI (Figma 14:183460 / 14:172614) — UI only, no modal shell -->
   <div data-component="block-user-popup"
-    class="flex w-full max-w-[801px] flex-col gap-4 rounded-[5px] bg-[rgba(249,250,251,0.9)] p-2 backdrop-blur-[50px] md:gap-6 md:bg-[rgba(255,255,255,0.9)] md:p-6 dark:bg-[#181a1b]/90"
+    class="flex w-full max-w-[801px] flex-col gap-4 rounded-[5px] bg-white/40 p-2 backdrop-blur-[50px] md:gap-6 md:p-6 dark:bg-[#181a1b]/90"
   >
     <div class="flex w-full items-center px-2 py-2 md:hidden">
       <button data-action="back"
@@ -494,7 +494,7 @@ const columns = [
 
 const tableTheme = {
   container: 'relative w-full overflow-hidden bg-transparent',
-  header: 'w-full bg-white dark:bg-[#181a1b] md:bg-[rgba(255,255,255,0.9)]',
+  header: 'w-full',
   headerRow:
     'flex w-full min-w-full items-center border-b border-[#667085] dark:border-[#655e53]',
   headerCell: 'flex min-h-[42px] items-center',

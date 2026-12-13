@@ -1,19 +1,19 @@
 <template>
   <!-- Option name + price — 2 inputs per row (Figma 14:175423 / 14:175425) -->
-  <div data-component="cpr-custom-request-option-row" class="flex w-full items-center gap-2">
+  <div data-component="cpr-custom-request-option-row" class="flex w-full items-start gap-2">
     <button data-action="remove"
       v-if="showRemove"
       type="button"
-      class="inline-flex size-5 shrink-0 items-center justify-center border-0 bg-transparent p-0 outline-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+      class="mt-3 inline-flex size-5 shrink-0 items-center justify-center border-0 bg-transparent p-0 outline-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
       :aria-label="removeAriaLabel || t('customRequest.copy.p450')"
       @click="emit('remove')"
     >
       <img :src="removeIcon || iconSrc.remove" alt="" class="size-5 object-contain" />
     </button>
 
-    <div class="flex min-w-0 flex-[1_0_0] items-end gap-2">
+    <div class="flex min-w-0 flex-[1_0_0] items-start gap-2">
       <!-- Left input — brighter field (Figma bg white / 50%) -->
-      <div class="flex min-w-0 flex-[1_0_0] basis-0">
+      <div class="flex min-w-0 flex-[1_0_0] basis-0 flex-col">
         <DashboardTextInput
           :model-value="name"
           :placeholder="namePlaceholder"
@@ -21,11 +21,14 @@
           :wrapper-class="nameWrapperClass"
           @update:model-value="emit('update:name', $event)"
         />
+        <p v-if="nameError" class="pt-1 text-sm font-normal leading-5 text-[#F04438]">
+          {{ nameError }}
+        </p>
       </div>
 
       <!-- Right input — default dashboard tint (Figma bg white / 30%) -->
       <div
-        class="flex min-w-0 max-w-[300px] flex-[1_0_0] basis-0 shrink-0"
+        class="flex min-w-0 max-w-[300px] flex-[1_0_0] basis-0 shrink-0 flex-col"
       >
         <DashboardTextInput
           :model-value="price"
@@ -36,6 +39,9 @@
           :wrapper-class="priceWrapperClass"
           @update:model-value="emit('update:price', $event)"
         />
+        <p v-if="priceError" class="pt-1 text-sm font-normal leading-5 text-[#F04438]">
+          {{ priceError }}
+        </p>
       </div>
     </div>
   </div>
@@ -57,6 +63,14 @@ defineProps({
   },
   price: {
     type: [String, Number],
+    default: '',
+  },
+  nameError: {
+    type: String,
+    default: '',
+  },
+  priceError: {
+    type: String,
     default: '',
   },
   showRemove: {

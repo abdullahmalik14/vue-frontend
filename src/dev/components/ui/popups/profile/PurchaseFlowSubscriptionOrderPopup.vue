@@ -491,7 +491,7 @@ onUnmounted(() => {
           <div
             class="flex flex-col gap-6 [&::-webkit-scrollbar]:hidden [-ms-order-style:none] [scrollbar-width:none] lg:w-1/2 lg:px-4 lg:py-6 lg:grow lg:h-full lg:min-h-0 lg:overflow-y-auto">
             <template v-if="showsEmailAndPayment">
-              <SectionToggleHeader title="BILLING EMAIL" icon="https://i.ibb.co.com/XfdvLvLC/mail.webp"
+              <SectionToggleHeader title="BILLING EMAIL" :icon="assets.mailIcon"
                 v-model="billingOpen" :showChevron="false" :toggleable="false">
                 <div v-if="sessionLoggedIn" class="flex justify-between items-end">
                   <div class="flex items-center gap-2 py-1">
@@ -528,7 +528,7 @@ onUnmounted(() => {
               <div id="mobile-summary-target-subscription" class="w-full lg:hidden"></div>
 
               <SectionToggleHeader title="PAYMENT METHOD"
-                icon="https://i.ibb.co.com/m5nstLw2/svgviewer-png-output-30.png" v-model="paymentOpen"
+                :icon="assets.paymentIcon" v-model="paymentOpen"
                 :showChevron="false" :toggleable="false">
                 <template v-if="hasSavedPayment" #headerAction>
                   <div class="relative">
@@ -580,7 +580,7 @@ onUnmounted(() => {
             </template>
 
             <template v-else-if="checkout.step === 1">
-              <SectionToggleHeader title="BILLING ADDRESS" icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+              <SectionToggleHeader title="BILLING ADDRESS" :icon="assets.addressIcon"
                 v-model="shippingOpen">
                 <div class="flex flex-col gap-4">
                   <div class="flex flex-col gap-3">
@@ -636,7 +636,7 @@ onUnmounted(() => {
 
             <template v-else-if="checkout.step === 2">
               <SectionToggleHeader title="PAYMENT METHOD"
-                icon="https://i.ibb.co.com/m5nstLw2/svgviewer-png-output-30.png" v-model="paymentOpen"
+                :icon="assets.paymentIcon" v-model="paymentOpen"
                 :showChevron="false" :toggleable="false">
                 <template v-if="hasSavedPayment" #headerAction>
                   <div class="relative">
@@ -696,7 +696,7 @@ onUnmounted(() => {
                 </div>
               </SectionToggleHeader>
 
-              <SectionToggleHeader title="BILLING ADDRESS" icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+              <SectionToggleHeader title="BILLING ADDRESS" :icon="assets.addressIcon"
                 v-model="billingOpen">
                 <div class="flex flex-col gap-4">
                   <AddressCard :address="dynamicShippingAddress" />

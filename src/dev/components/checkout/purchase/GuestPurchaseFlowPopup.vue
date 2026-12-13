@@ -25,6 +25,9 @@ import { submitCheckoutPayment } from "@/dev/utils/checkout/checkoutMockApi.js";
 import ProceedPaymentAgreePopup from "@/dev/components/ui/popups/payment/ProceedPaymentAgreePopup.vue";
 import PaymentSuccessfulPopup from "@/dev/components/ui/popups/payment/PaymentSuccessfulPopup.vue";
 import NotificationCard from "@/components/ui/card/dashboard/NotificationCard.vue";
+import { useCheckoutDemoAssets } from "@/dev/composables/useCheckoutDemoAssets.js";
+
+const { assets } = useCheckoutDemoAssets();
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -34,6 +37,8 @@ const props = defineProps({
   showDebug: { type: Boolean, default: true },
   paymentScenario: { type: String, default: "" },
   preset: { type: Object, default: null },
+  /** `large` = Visa visual card; `default` = compact saved-token row (CPR / Figma pay) */
+  savedCardVariant: { type: String, default: "large" },
 });
 
 const emit = defineEmits(["update:modelValue", "paid"]);
@@ -900,7 +905,7 @@ onUnmounted(() => {
             <template v-if="checkout.step === 1">
               <SectionToggleHeader
                 title="BILLING EMAIL"
-                icon="https://i.ibb.co.com/XfdvLvLC/mail.webp"
+                :icon="assets.mailIcon"
                 v-model="billingMailOpen"
                 :showChevron="false"
                 :toggleable="false"
@@ -1132,7 +1137,7 @@ onUnmounted(() => {
               <SectionToggleHeader
                 v-if="requiresShipping"
                 title="SHIPPING ADDRESS"
-                icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+                :icon="assets.addressIcon"
                 v-model="shippingOpen"
               >
                 <CheckoutShippingFields
@@ -1144,7 +1149,7 @@ onUnmounted(() => {
               <SectionToggleHeader
                 v-if="requiresShipping"
                 title="BILLING ADDRESS"
-                icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+                :icon="assets.addressIcon"
                 v-model="billingOpen"
               >
                 <div class="flex flex-col gap-4">
@@ -1167,7 +1172,7 @@ onUnmounted(() => {
             <template v-else-if="checkout.step >= 2">
               <SectionToggleHeader
                 title="BILLING EMAIL"
-                icon="https://i.ibb.co.com/XfdvLvLC/mail.webp"
+                :icon="assets.mailIcon"
                 v-model="billingMailOpen"
                 :showChevron="false"
                 :toggleable="false"
@@ -1215,7 +1220,7 @@ onUnmounted(() => {
               <SectionToggleHeader
                 v-if="requiresShipping"
                 title="SHIPPING ADDRESS"
-                icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+                :icon="assets.addressIcon"
                 v-model="shippingOpenTwo"
                 :showChevron="false"
                 :toggleable="false"
@@ -1300,7 +1305,7 @@ onUnmounted(() => {
 
               <SectionToggleHeader
                 title="PAYMENT METHOD"
-                icon="https://i.ibb.co.com/m5nstLw2/svgviewer-png-output-30.png"
+                :icon="assets.paymentIcon"
                 v-model="paymentOpen"
                 :showChevron="false"
                 :toggleable="false"
@@ -1384,7 +1389,7 @@ onUnmounted(() => {
                       :cardNumber="checkout.state.paymentCardNumber"
                       :expiry="checkout.state.paymentExpiry"
                       :brandSrc="checkoutIcons.visa"
-                      variant="large"
+                      :variant="savedCardVariant"
                       @card-remove="removeSavedCard"
                     />
                   </div>
@@ -1405,7 +1410,7 @@ onUnmounted(() => {
               <SectionToggleHeader
                 v-if="requiresShipping"
                 title="BILLING ADDRESS"
-                icon="https://i.ibb.co.com/5gv74YLd/Maps-travel.webp"
+                :icon="assets.addressIcon"
                 v-model="billingOpen"
               >
                 <div class="flex flex-col gap-4">
@@ -1463,7 +1468,7 @@ onUnmounted(() => {
             >
               <SectionToggleHeader
                 title="ORDER SUMMARY"
-                icon="https://i.ibb.co.com/xSK3W1w6/General.webp"
+                :icon="assets.generalIcon"
                 v-model="orderSummaryOpen"
               >
                 <OrderSummary :items="cartItems" />

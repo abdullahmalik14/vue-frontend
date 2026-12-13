@@ -64,6 +64,7 @@ const resolvedTabs = computed(() => props.tabs ?? defaultTabs);
   min-height: 40px;
   padding-inline: 16px;
   flex: 0 1 auto;
+  gap: 2px;
 }
 
 .cpr-order-status-tabs :deep(> div > div:first-child > div:not(:last-child)) {
@@ -71,10 +72,14 @@ const resolvedTabs = computed(() => props.tabs ?? defaultTabs);
 }
 
 .cpr-order-status-tabs :deep(> div > div:first-child > div > span:last-child) {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 8px;
+  top: 0;
   font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.025em;
-  top: -0.4em;
+  font-weight: 400;
+  line-height: 10px;
+  letter-spacing: 0.25px;
 }
 
 .cpr-order-status-tabs :deep(> div > div:first-child > div.bg-white > span:last-child) {

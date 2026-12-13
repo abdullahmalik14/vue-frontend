@@ -5,16 +5,12 @@
       :class="toggleable ? 'cursor-pointer' : 'cursor-default'" @click="handleClick">
       <div class="flex items-center gap-2">
         <div class="flex justify-center items-center w-5 h-5">
-          <div class="w-5 h-5 transition-colors duration-200" :class="iconColor" :style="{
-            maskImage: `url(${icon})`,
-            webkitMaskImage: `url(${icon})`,
-            maskSize: 'contain',
-            webkitMaskSize: 'contain',
-            maskRepeat: 'no-repeat',
-            webkitMaskRepeat: 'no-repeat',
-            maskPosition: 'center',
-            webkitMaskPosition: 'center'
-          }"></div>
+          <img
+            :src="icon"
+            alt=""
+            class="h-5 w-5 object-contain transition-[filter] duration-200"
+            :class="iconFilterClass"
+          />
         </div>
           
         <h3 class="text-base font-semibold" :class="titleColor">
@@ -82,6 +78,15 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue"]);
 
 const isOpen = computed(() => props.modelValue);
+
+/** Mask + cross-origin ibb URLs render as solid squares. Img + filter keeps the glyph. */
+const iconFilterClass = computed(() => {
+  const color = props.iconColor || '';
+  if (color.includes('344054')) {
+    return '[filter:brightness(0)_saturate(100%)_invert(18%)_sepia(11%)_saturate(748%)_hue-rotate(176deg)_brightness(94%)_contrast(91%)]';
+  }
+  return '[filter:brightness(0)_saturate(100%)_invert(100%)]';
+});
 
 const handleClick = () => {
   if (!props.toggleable) return; // 🚫 toggle disabled

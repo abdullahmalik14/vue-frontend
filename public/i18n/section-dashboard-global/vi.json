@@ -4236,7 +4236,12 @@
         "descriptionError": "Hãy thêm mô tả trước khi lưu.",
         "minutes10": "10 phút",
         "minutes30": "30 phút",
-        "minutes60": "60 phút"
+        "minutes60": "60 phút",
+        "priceRange": "Vui lòng nhập giá trị từ USD$0 đến 1000.",
+        "fieldRequired": "Trường này không được để trống."
+      },
+      "detail": {
+        "receivedOn": "Nhận vào {date}"
       },
       "header": {
         "setting": "Cài đặt Custom Request",
@@ -4675,7 +4680,16 @@
       "p622": "25 phút",
       "p623": "Độc quyền",
       "p624": "Cỡ vừa",
-      "p625": "Cỡ rất lớn"
+      "p625": "Cỡ rất lớn",
+      "p626": "Đơn của bạn đã được gửi!",
+      "p627": "Vui lòng kiểm tra thông tin theo dõi bên dưới.",
+      "p628": "Thông tin theo dõi đơn của bạn đã được chia sẻ với {'@'}fan.",
+      "p629": "Đơn này đã được đánh dấu là 'hoàn tất'.",
+      "p630": "Đã gửi vào 30 thg 9 2023",
+      "p631": "EDIT REQUIREMENTS & PRICE",
+      "p632": "Total price after adjustment",
+      "p633": "SUBMIT",
+      "p634": "before adjustment"
     }
   }
 }

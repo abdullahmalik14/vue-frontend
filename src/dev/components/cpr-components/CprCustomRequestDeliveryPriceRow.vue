@@ -1,14 +1,14 @@
 <template>
   <!-- Label + USD price field (Figma 14:175381) -->
-  <div data-component="cpr-custom-request-delivery-price-row" class="flex w-full items-center justify-between">
-    <div class="flex min-w-0 flex-1 basis-0 items-center">
+  <div data-component="cpr-custom-request-delivery-price-row" class="flex w-full items-start justify-between">
+    <div class="flex h-11 min-w-0 flex-1 basis-0 items-center">
       <p
         class="text-lg font-medium leading-7 text-[#0C111D] dark:text-[#dbd8d3]"
       >
         {{ label }}
       </p>
     </div>
-    <div class="flex min-w-0 flex-1 basis-0 items-center">
+    <div class="flex min-w-0 flex-1 basis-0 flex-col">
       <DashboardTextInput
         :model-value="modelValue"
         left-span
@@ -18,6 +18,9 @@
         :wrapper-class="wrapperClass"
         @update:model-value="$emit('update:modelValue', $event)"
       />
+      <p v-if="error" class="pt-1 text-sm font-normal leading-5 text-[#F04438]">
+        {{ error }}
+      </p>
     </div>
   </div>
 </template>
@@ -32,6 +35,10 @@ defineProps({
   },
   modelValue: {
     type: [String, Number],
+    default: '',
+  },
+  error: {
+    type: String,
     default: '',
   },
   currencyPrefix: {

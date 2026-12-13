@@ -40,7 +40,7 @@
         :class="primaryGrowClass"
       >
         <DashboardPrimaryButton data-action="primary-action"
-          theme="cprStatusPrimary"
+          :theme="primaryActionTheme || 'cprStatusPrimary'"
           :text="primaryActionText"
           :left-icon="primaryActionIcon || iconSrc.primary"
           :custom-class="primaryButtonClass"
@@ -141,6 +141,11 @@ const props = defineProps({
   primaryActionIcon: {
     type: String,
     default: '',
+  },
+  /** Demo page stays on cprStatusPrimary. Live order card may pass cprAddTracking. */
+  primaryActionTheme: {
+    type: String,
+    default: 'cprStatusPrimary',
   },
   showSecondaryAction: {
     type: Boolean,

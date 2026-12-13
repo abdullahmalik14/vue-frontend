@@ -35,7 +35,7 @@
     >
       <div
         v-if="showConfirmButton"
-        class="filter drop-shadow-[4px_3px_0px_#000000] group hover:drop-shadow-[4px_3px_0px_#07F468]"
+        class="w-max pointer-events-none filter drop-shadow-[4px_3px_0px_#000000] has-[button:hover]:drop-shadow-[4px_3px_0px_#07F468]"
       >
         <DashboardPrimaryButton data-action="confirm"
           theme="cprStatusPrimary"
