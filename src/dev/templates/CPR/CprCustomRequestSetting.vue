@@ -284,7 +284,7 @@ const { t } = useI18n();
 const engine = createCustomRequestSettingEngine();
 
 const icons = useCprSrcMap({
-  back: 'arrow-left.svg',
+  back: 'chevron-left.svg',
   kinks: 'kinks-form-triangle.svg',
   clips: 'film-02.svg',
 });

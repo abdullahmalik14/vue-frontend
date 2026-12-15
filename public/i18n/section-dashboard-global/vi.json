@@ -4689,7 +4689,12 @@
       "p631": "EDIT REQUIREMENTS & PRICE",
       "p632": "Total price after adjustment",
       "p633": "SUBMIT",
-      "p634": "before adjustment"
+      "p634": "before adjustment",
+      "p638": "Clip tùy chỉnh của bạn với {'@'}creator sắp đến!",
+      "p639": "Hủy thay đổi",
+      "p640": "Thay đổi của bạn sẽ không được lưu.",
+      "p641": "Hủy bỏ",
+      "p642": "Xóa clip"
     }
   }
 }

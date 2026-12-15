@@ -121,7 +121,7 @@
             </div>
 
             <!-- Content -->
-            <div class="flex flex-col flex-1 min-w-0 min-h-0 pr-[1.125rem] md:pr-0"
+            <div class="flex flex-col flex-1 gap-2 min-w-0 min-h-0 pr-[1.125rem] md:pr-0"
               :class="[resolvedContentClass, isSingleLineContent || isInlineBody ? 'justify-center' : '']">
               <!-- Inline: title + CTA on one row (Figma 14:179768) -->
               <div
@@ -137,7 +137,7 @@
                 <slot name="actions" />
               </div>
               <template v-else>
-                <div v-if="title || $slots.title" class="flex flex-col gap-2" :class="hasDescription ? 'pb-2' : ''">
+                <div v-if="title || $slots.title" class="flex flex-col gap-2" :class="hasDescription ? '' : ''">
                   <div class="flex justify-between items-center pr-1" :class="hasDescription ? 'pt-1' : ''">
                     <span v-if="title" class="toast-heading text-sm min-w-0 break-words whitespace-normal" :class="resolvedTitleClass">{{ title
                     }}</span>
@@ -148,7 +148,7 @@
                   v-if="hasBodyContent"
                   class="w-full"
                   :class="isStackBody
-                    ? 'flex flex-col py-1'
+                    ? 'flex flex-col'
                     : ['flex gap-4', description ? 'justify-between items-center' : 'items-start']"
                 >
                   <Paragraph

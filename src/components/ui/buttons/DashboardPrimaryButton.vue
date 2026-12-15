@@ -546,8 +546,9 @@ const dashboardPrimaryButtonThemes = {
   cprEditDetail: {
     variant: "none",
     leftIconClass:
-      "w-5 h-5 shrink-0 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-disabled:opacity-40",
-    textClass: "!text-base !font-medium !normal-case text-black group-hover:!text-[#07F468] group-disabled:!text-[#98A2B3]",
+      "w-5 h-5 shrink-0 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-disabled:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(8%)_saturate(285%)_hue-rotate(179deg)_brightness(92%)_contrast(88%)] group-disabled:group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(8%)_saturate(285%)_hue-rotate(179deg)_brightness(92%)_contrast(88%)] group-disabled:opacity-40",
+    textClass:
+      "!text-base !font-medium !normal-case text-black group-hover:!text-[#07F468] group-disabled:!text-[#98A2B3] group-disabled:group-hover:!text-[#98A2B3]",
     customClass:
       "group flex w-max min-h-[2rem] items-center justify-center gap-2.5 border-none bg-[#07F468] pl-[20.5px] pr-2 outline-none cursor-pointer [clip-path:polygon(100%_0%,100%_100%,12.5px_100%,0%_0%)] [&>span]:!gap-2.5 [&>span>span]:!gap-2.5 enabled:hover:bg-black disabled:cursor-not-allowed disabled:bg-[#344054]/5 dark:disabled:bg-[#323e52]/5",
   },
@@ -558,7 +559,7 @@ const dashboardPrimaryButtonThemes = {
       "w-5 h-5 [filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-hover:[filter:brightness(0)_saturate(100%)]",
     textClass: "!text-base !font-medium !normal-case text-[#07F468] group-hover:!text-black",
     customClass:
-      "group flex w-max min-h-[2rem] items-center justify-center gap-2.5 border-none bg-black pl-[20.5px] pr-2 outline-none cursor-pointer [clip-path:polygon(100%_0%,100%_100%,12.5px_100%,0%_0%)] [&>span]:!gap-2.5 [&>span>span]:!gap-2.5 enabled:hover:bg-[#07F468]",
+      "group pointer-events-auto flex w-max min-h-[2rem] items-center justify-center gap-2.5 border-none bg-black pl-[20.5px] pr-2 outline-none cursor-pointer [clip-path:polygon(100%_0%,100%_100%,12.5px_100%,0%_0%)] [&>span]:!gap-2.5 [&>span>span]:!gap-2.5 enabled:hover:bg-[#07F468]",
   },
   /** CPR order summary — CHAT HISTORY / OPEN CHAT (Figma 14:181575 / fake.html angle) */
   cprSummaryChat: {
@@ -877,11 +878,11 @@ const dashboardPrimaryButtonThemes = {
   cprAddTracking: {
     variant: "none",
     leftIconClass:
-      "size-5 [filter:brightness(0)_saturate(100%)] group-disabled:[filter:brightness(0)_saturate(100%)_invert(67%)_sepia(10%)_saturate(466%)_hue-rotate(179deg)_brightness(96%)_contrast(81%)]",
+      "size-5 [filter:brightness(0)_saturate(100%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(73%)_sepia(24%)_saturate(6026%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)] group-disabled:[filter:brightness(0)_saturate(100%)_invert(67%)_sepia(10%)_saturate(466%)_hue-rotate(179deg)_brightness(96%)_contrast(81%)]",
     textClass:
-      "!text-base !font-medium !leading-6 !normal-case text-black group-disabled:!text-[#98A2B3]",
+      "!text-base !font-medium !leading-6 !normal-case text-black group-hover:!text-[#07F468] group-disabled:!text-[#98A2B3]",
     customClass:
-      "group flex w-max min-h-[2rem] items-center justify-center gap-2.5 border-none bg-[#07F468] py-1 pl-2 pr-[20.5px] outline-none cursor-pointer [clip-path:polygon(calc(100%-12.5px)_0%,100%_100%,0%_100%,0%_0%)] enabled:hover:bg-[#07F468] disabled:pointer-events-none disabled:bg-[#344054]/5 dark:disabled:bg-[#323e52]/5 [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+      "group pointer-events-auto flex w-max min-h-[2rem] items-center justify-center gap-2.5 border-none bg-[#07F468] py-1 pl-2 pr-[20.5px] outline-none cursor-pointer [clip-path:polygon(calc(100%-12.5px)_0%,100%_100%,0%_100%,0%_0%)] enabled:hover:bg-black disabled:pointer-events-none disabled:bg-[#344054]/5 dark:disabled:bg-[#323e52]/5 [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
   },
   /** CPR clip row — VIEW CLIP */
   cprViewClip: {

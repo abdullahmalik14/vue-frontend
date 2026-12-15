@@ -48,14 +48,22 @@
             </button>
           </div>
 
-          <button
-            v-else-if="tableRole === 'fan'"
-            type="button"
-            class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#07F468] px-3 py-2 text-xs font-semibold text-[#067647] hover:bg-[#07F468]/10"
-            @click="onPlaceFanKinksOrder"
-          >
-            New kinks order
-          </button>
+          <div v-else-if="tableRole === 'fan'" class="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-lg border border-[#07F468] px-3 py-2 text-xs font-semibold text-[#067647] hover:bg-[#07F468]/10"
+              @click="onPlaceFanKinksOrder"
+            >
+              New kinks order
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-lg border border-[#22CCEE] px-3 py-2 text-xs font-semibold text-[#0E7090] hover:bg-[#22CCEE]/10"
+              @click="onPlaceFanClipsOrder"
+            >
+              New clips order
+            </button>
+          </div>
         </div>
 
         <p
@@ -149,15 +157,12 @@
       />
     </BasePopup>
 
-    <GuestPurchaseFlowPopup
+    <CprPurchaseFlowPopup
       v-if="purchaseOpen"
       v-model="purchaseOpen"
       :product="purchaseProduct"
-      :requires-shipping="true"
       :preset="purchasePreset"
-      saved-card-variant="default"
-      :show-debug="false"
-      payment-scenario="success"
+      :order-id="purchaseRow?.id || ''"
       @paid="onPurchasePaid"
     />
 
@@ -188,6 +193,64 @@
       @update:model-value="onPopupVisibility"
       @close="closePopup"
     />
+
+    <Teleport to="body">
+      <div
+        class="pointer-events-none fixed top-2 right-0 z-[30000] flex w-full max-w-[29rem] flex-col gap-2 px-2 sm:right-2 sm:px-0 md:max-w-[28.8125rem]"
+      >
+        <TransitionGroup
+          enter-active-class="transition-all duration-300 ease-out"
+          leave-active-class="transition-all duration-300 ease-[cubic-bezier(1,0.5,0.8,1)]"
+          enter-from-class="translate-x-5 opacity-0"
+          leave-to-class="translate-x-5 opacity-0"
+        >
+          <div
+            v-for="toast in roleToasts"
+            :key="toast.id"
+            class="pointer-events-auto w-full"
+          >
+            <NotificationCard
+              theme="cprOrderAlert"
+              :variant="toastView(toast).variant"
+              :title="toastView(toast).title"
+              :description="toastView(toast).description"
+              :icon="toastView(toast).icon"
+              :closable="true"
+              @close="dismissToast(toast.id)"
+            >
+              <template v-if="toastView(toast).avatar" #icon>
+                <div class="relative size-10 shrink-0">
+                  <img :src="toastView(toast).avatar" alt="" class="size-10 rounded-full object-cover" />
+                  <div
+                    class="absolute -bottom-2.5 -right-2.5 flex size-[22px] items-center justify-center rounded-lg"
+                    :class="toastView(toast).badgeClass"
+                  >
+                    <img :src="toastView(toast).badgeIcon" alt="" class="size-4" :class="toastView(toast).badgeIconClass" />
+                  </div>
+                </div>
+              </template>
+              <template #actions>
+                <div class="flex w-full items-end justify-between pt-2">
+                  <span class="text-xs text-[#667085]">{{ t('customRequest.copy.p349') }}</span>
+                  <DashboardPrimaryButton
+                    :theme="toastView(toast).linkTheme"
+                    :text="toastView(toast).linkText"
+                    :wrapper-overrides="toastBtnWrappers"
+                    @click="onToastViewDetail(toast)"
+                  >
+                    <template #rightIcon>
+                      <svg class="size-4 shrink-0 text-current" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </template>
+                  </DashboardPrimaryButton>
+                </div>
+              </template>
+            </NotificationCard>
+          </div>
+        </TransitionGroup>
+      </div>
+    </Teleport>
   </DashboardSharedTwoColLayout>
 </template>
 
@@ -199,6 +262,8 @@ import { useAuthStore } from '@/stores/useAuthStore.js';
 import { useCprLiveOrdersStore } from '@/stores/useCprLiveOrdersStore.js';
 import DashboardSharedTwoColLayout from '@/templates/dashboard/shared/DashboardSharedTwoColLayout.vue';
 import Heading from '@/components/ui/typography/Heading.vue';
+import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
+import NotificationCard from '@/components/ui/card/dashboard/NotificationCard.vue';
 import CprCustomRequestOrdersTable from '@/dev/components/cpr-components/CprCustomRequestOrdersTable.vue';
 import CprCustomRequestSetting from '@/dev/templates/CPR/CprCustomRequestSetting.vue';
 import CprOrderTypeDropdown from '@/dev/components/cpr-components/CprOrderTypeDropdown.vue';
@@ -209,9 +274,10 @@ import BlockUserFromPopup from '@/dev/components/cpr-components/BlockUserFromPop
 import CprReportLoggedInPopup from '@/dev/components/cpr-components/CprReportLoggedInPopup.vue';
 import CprOrderDetailPopup from '@/dev/components/cpr-components/CprOrderDetailPopup.vue';
 import CreateOrderPopup from '@/dev/components/cpr-components/CreateOrderPopup.vue';
-import GuestPurchaseFlowPopup from '@/dev/components/checkout/purchase/GuestPurchaseFlowPopup.vue';
+import CprPurchaseFlowPopup from '@/dev/components/cpr-components/CprPurchaseFlowPopup.vue';
 import { useCprSrcMap } from '@/dev/components/cpr-components/cprAssets.js';
 import { getDemoOrderRows } from '@/dev/components/cpr-components/cprCustomRequestOrdersTable.config.js';
+import { setCheckoutMockScenario } from '@/dev/utils/checkout/checkoutMockApi.js';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -330,9 +396,10 @@ function onPopupVisibility(open) {
 
 const purchaseProduct = computed(() => {
   const row = purchaseRow.value;
+  const flowLabel = row?.flow === 'clips' ? 'Clips' : 'Kinks';
   return {
     id: row?.id || 'cpr-kinks',
-    title: `Custom Kinks ${row?.orderId || '#123456'}`,
+    title: `Custom ${flowLabel} ${row?.orderId || '#123456'}`,
     price: String(row?.total || '337.9'),
     finalPrice: String(row?.total || '337.9'),
     currency: 'USD',
@@ -368,9 +435,11 @@ const purchasePreset = {
     selectedState: '',
   },
   startStep: 2,
+  termsAgreed: true,
 };
 
 function openPurchase(row) {
+  setCheckoutMockScenario('success');
   purchaseRow.value = row;
   purchaseOpen.value = true;
 }
@@ -389,7 +458,15 @@ function openCreateOrder() {
 function onCreateOrderConfirm() {
   const row = activeOrder.value || activeRow.value;
   showCreateOrder.value = false;
-  if (row) setRowStatus(row, 'pendingPayment', 'none');
+  if (row) {
+    setRowStatus(row, 'pendingPayment', 'none');
+    liveOrders.pushToast({
+      role: 'fan',
+      type: 'orderConfirmed',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
+  }
   showNotice('Order confirmed. Fan should see Pending Payment + Pay Now.');
 }
 
@@ -397,11 +474,29 @@ function onPurchasePaid() {
   const row = purchaseRow.value;
   purchaseOpen.value = false;
   if (row?.id) {
-    liveOrders.setStatus(row.id, 'pendingShipping');
+    const nextStatus = row.flow === 'clips' ? 'pendingUpload' : 'pendingShipping';
+    liveOrders.setStatus(row.id, nextStatus);
+    liveOrders.pushToast({
+      role: 'model',
+      type: 'fanPaid',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
     syncActiveOrder(row.id);
+    const next = liveRows.value.find((item) => item.id === row.id);
+    const modelAction = row.flow === 'clips' ? 'uploadClip' : 'addTracking';
+    activeOrder.value = next || {
+      ...row,
+      statusKey: nextStatus,
+      action: tableRole.value === 'model' ? modelAction : 'none',
+    };
   }
   purchaseRow.value = null;
-  showNotice('Payment successful. Waiting for tracking.');
+  showNotice(
+    row?.flow === 'clips'
+      ? 'Payment received. Model should upload clip.'
+      : 'Payment received. Model should add tracking.',
+  );
 }
 
 function openOrder(payload) {
@@ -410,9 +505,11 @@ function openOrder(payload) {
   const action = payload?.action || row.action;
   orderSubstep.value = action === 'addTracking'
     ? 'addTracking'
-    : action === 'requirements'
-      ? 'editRequirements'
-      : '';
+    : action === 'uploadClip'
+      ? 'uploadClip'
+      : action === 'requirements'
+        ? 'editRequirements'
+        : '';
   activeOrder.value = row;
 }
 
@@ -433,11 +530,11 @@ function resolveLiveOrderId(row, orderId) {
   return orderId || row?.id || '';
 }
 
-function setRowStatus(row, statusKey, action = 'none', orderId = '') {
+function setRowStatus(row, statusKey, action = 'none', orderId = '', extra = {}) {
   const id = resolveLiveOrderId(row, orderId);
   if (!id) return;
   if (String(id).startsWith('live-')) {
-    liveOrders.setStatus(id, statusKey);
+    liveOrders.setStatus(id, statusKey, extra);
     syncActiveOrder(id);
     return;
   }
@@ -450,17 +547,65 @@ function setRowStatus(row, statusKey, action = 'none', orderId = '') {
   }
 }
 
-function onOrderStatusChange({ statusKey, action, orderId }) {
+function onOrderStatusChange({
+  statusKey,
+  action,
+  orderId,
+  tracking,
+  clip,
+  disputePhase,
+  cancelReason,
+}) {
   const row = activeOrder.value
     || liveRows.value.find((item) => item.id === orderId)
     || { id: orderId };
-  setRowStatus(row, statusKey, action, orderId);
+  const extra = {
+    ...(tracking ? { tracking } : {}),
+    ...(clip ? { clip } : {}),
+    ...(disputePhase !== undefined ? { disputePhase } : {}),
+    ...(cancelReason !== undefined ? { cancelReason } : {}),
+  };
+  setRowStatus(row, statusKey, action, orderId, extra);
   if (statusKey === 'pendingPayment') {
+    liveOrders.pushToast({
+      role: 'fan',
+      type: 'orderConfirmed',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
     showNotice('Order confirmed. Fan should see Pending Payment + Pay Now.');
+  } else if (statusKey === 'reviewing') {
+    liveOrders.pushToast({
+      role: 'fan',
+      type: 'clipUploaded',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
+    showNotice('Clip uploaded. Fan should see on-the-way toast.');
   } else if (statusKey === 'complete') {
-    showNotice('Tracking saved. Order marked complete.');
+    if (row.flow !== 'clips') {
+      liveOrders.pushToast({
+        role: 'fan',
+        type: 'orderShipped',
+        orderId: row.id,
+        orderLabel: row.orderId || '',
+      });
+      showNotice('Tracking saved. Order marked complete.');
+    } else {
+      showNotice('Clips order marked complete.');
+    }
   } else if (statusKey === 'declined') {
     showNotice('Order declined.');
+  } else if (statusKey === 'inDispute' && disputePhase === 'waiting') {
+    liveOrders.pushToast({
+      role: 'model',
+      type: 'deadlineExtended',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
+    showNotice('Fan chose Wait. Model can add tracking again.');
+  } else if (statusKey === 'cancelled' && cancelReason === 'notFulfilledOnTime') {
+    showNotice('Refund requested. Order cancelled (not fulfilled on time).');
   }
 }
 
@@ -496,19 +641,153 @@ function onRowMoreAction({ action, row }) {
 
 function onPlaceFanKinksOrder() {
   const order = liveOrders.placeFanKinksOrder();
+  liveOrders.pushToast({
+    role: 'model',
+    type: 'newOrder',
+    orderId: order.id,
+    orderLabel: order.orderId || '',
+  });
   showNotice(`Kinks order ${order.orderId} placed. Model can confirm.`);
+}
+
+function onPlaceFanClipsOrder() {
+  const order = liveOrders.placeFanClipsOrder();
+  liveOrders.pushToast({
+    role: 'model',
+    type: 'newOrder',
+    orderId: order.id,
+    orderLabel: order.orderId || '',
+  });
+  showNotice(`Clips order ${order.orderId} placed. Model can confirm.`);
 }
 
 const icons = useCprSrcMap({
   settings: 'settings-02.svg',
   blocked: 'order-more-user-x-02.svg',
   search: 'search-sm.svg',
+  avatar: 'avatar-mangoes.png',
+  hourglassCyan: 'hourglass-cyan.svg',
+  checkBadge: 'check-badge.svg',
+  faceHappy: 'face-happy.svg',
+  kinksBadge: 'kinks-badge.svg',
+  creditCardUp: 'credit-card-up.svg',
+  uploadCloud01: 'upload-cloud-01.svg',
 });
+
+const toastBtnWrappers = [
+  { target: 'wrapper1', addClass: '!contents' },
+  { target: 'wrapper2', addClass: '!contents' },
+];
+
+const roleToasts = computed(() => {
+  void liveOrders.toasts;
+  return liveOrders.toastsFor(tableRole.value);
+});
+
+function toastView(toast) {
+  if (toast.type === 'newOrder') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p174'),
+      description: t('customRequest.copy.p175'),
+      icon: '',
+      avatar: icons.value.avatar,
+      badgeClass: 'bg-[#22CCEE]',
+      badgeIcon: icons.value.kinksBadge,
+      badgeIconClass: 'brightness-0 invert',
+      linkTheme: 'cprToastLinkNotice',
+      linkText: t('customRequest.copy.p093'),
+    };
+  }
+  if (toast.type === 'deadlineExtended') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p636'),
+      description: t('customRequest.copy.p637'),
+      icon: icons.value.hourglassCyan,
+      avatar: '',
+      linkTheme: 'cprToastLinkNotice',
+      linkText: t('customRequest.copy.p102'),
+    };
+  }
+  if (toast.type === 'orderConfirmed') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p216'),
+      description: t('customRequest.copy.p217'),
+      icon: '',
+      avatar: icons.value.avatar,
+      badgeClass: 'bg-[#22CCEE]',
+      badgeIcon: icons.value.checkBadge,
+      badgeIconClass: 'brightness-0 invert',
+      linkTheme: 'cprToastLinkNotice',
+      linkText: t('customRequest.copy.p096'),
+    };
+  }
+  if (toast.type === 'fanPaid') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p218'),
+      description: t('customRequest.copy.p219'),
+      icon: '',
+      avatar: icons.value.avatar,
+      badgeClass: 'bg-[#22CCEE]',
+      badgeIcon: icons.value.creditCardUp,
+      badgeIconClass: '',
+      linkTheme: 'cprToastLinkNotice',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  if (toast.type === 'clipUploaded') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p638'),
+      description: t('customRequest.copy.p158'),
+      icon: '',
+      avatar: icons.value.avatar,
+      badgeClass: 'bg-[#22CCEE]',
+      badgeIcon: icons.value.uploadCloud01,
+      badgeIconClass: 'brightness-0 invert',
+      linkTheme: 'cprToastLinkNotice',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  if (toast.type === 'orderShipped') {
+    return {
+      variant: 'success-teal',
+      title: t('customRequest.copy.p626'),
+      description: t('customRequest.copy.p627'),
+      icon: icons.value.faceHappy,
+      avatar: '',
+      linkTheme: 'cprToastLinkSuccess',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  return {
+    variant: 'notice',
+    title: '',
+    description: '',
+    icon: '',
+    avatar: '',
+    linkTheme: 'cprToastLinkNotice',
+    linkText: t('customRequest.copy.p095'),
+  };
+}
+
+function dismissToast(id) {
+  liveOrders.dismissToast(id);
+}
+
+function onToastViewDetail(toast) {
+  const row = liveRows.value.find((item) => item.id === toast.orderId);
+  dismissToast(toast.id);
+  if (row) openOrder({ row, action: 'viewOrder' });
+}
 
 const closedStatuses = ['complete', 'cancelled', 'declined'];
 
 function isShippedOrder(row) {
-  return row.flow === 'kinks' && row.statusKey === 'complete';
+  return row.statusKey === 'complete';
 }
 
 const orderRows = computed(() => {

@@ -4906,7 +4906,15 @@
       "p631": "EDIT REQUIREMENTS & PRICE",
       "p632": "Total price after adjustment",
       "p633": "SUBMIT",
-      "p634": "before adjustment"
+      "p634": "before adjustment",
+      "p635": "Please add tracking to your order before Dec 24,2023.",
+      "p636": "{'@'}Mango has extended the deadline of your custom request order #123456.",
+      "p637": "Please provide tracking details before Dec 24,2023.",
+      "p638": "Your custom clip with {'@'}creator is on the way!",
+      "p639": "Discard change",
+      "p640": "Your change will not be save.",
+      "p641": "Discard",
+      "p642": "Delete Clip"
     }
   }
 }

@@ -39,6 +39,12 @@ const props = defineProps({
   preset: { type: Object, default: null },
   /** `large` = Visa visual card; `default` = compact saved-token row (CPR / Figma pay) */
   savedCardVariant: { type: String, default: "large" },
+  /** Extra class on the popup shell. Demo page leaves this empty. */
+  shellClass: { type: String, default: "" },
+  showAccountEmail: { type: Boolean, default: true },
+  showShippingAddress: { type: Boolean, default: true },
+  /** CPR: skip the second agree popup and pay on Proceed Payment. Demo stays false. */
+  payOnProceed: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue", "paid"]);
@@ -592,8 +598,9 @@ const isStepValid = computed(() => {
       s.addressLine1?.trim() && s.city?.trim() && s.selectedCountry;
     const hasTerms = s.termsAgreed === true;
     const emailBlocksNext = !isUserLoggedIn.value && isExistingEmailError.value;
-    const shippingOk = !props.requiresShipping || (hasName && hasAddress);
-    return !!(hasEmail && shippingOk && hasTerms && !emailBlocksNext);
+    const shippingOk = !props.requiresShipping || !props.showShippingAddress || (hasName && hasAddress);
+    const emailOk = !props.showAccountEmail || hasEmail;
+    return !!(emailOk && shippingOk && hasTerms && !emailBlocksNext);
   }
   if (checkout.step === 2 || checkout.step === 3 || checkout.step === 4) {
     return props.preset ? s.termsAgreed === true : true;
@@ -662,6 +669,10 @@ const applyPreset = async () => {
     checkout.setState("paymentCvv", "", { reason: "demo-preset" });
   }
 
+  if (preset.termsAgreed) {
+    checkout.setState("termsAgreed", true, { reason: "demo-preset" });
+  }
+
   const startStep = Number(preset.startStep || 0);
   if (startStep === 2 && checkout.step !== 2) {
     await checkout.goToStep(2, { force: true });
@@ -723,9 +734,14 @@ const handleNextStep = async () => {
     await checkout.goToStep(2, { force: isUserLoggedIn.value });
   } else if (checkout.step === 2) {
     if (isPaying.value) return;
-    if (props.requiresShipping && useNewAddress.value) {
+    if (props.requiresShipping && props.showShippingAddress && useNewAddress.value) {
       const shippingOk = shippingFieldsRef.value?.validate?.() ?? false;
       if (!shippingOk) return;
+    }
+    if (props.payOnProceed) {
+      checkout.setState("termsAgreed", true, { reason: "cpr-pay" });
+      await submitPayment();
+      return;
     }
     await checkout.goToStep(3, { force: true, intent: "open-agree" });
   }
@@ -872,7 +888,10 @@ onUnmounted(() => {
       />
     </button>
     <div
-      class="bg-[#FFFFFF1A] h-full overflow-x-hidden overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-order-style:none] [scrollbar-width:none] [&.dark]:bg-[#35393b]"
+      :class="[
+        shellClass || 'bg-[#FFFFFF1A] [&.dark]:bg-[#35393b]',
+        'h-full overflow-x-hidden overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-order-style:none] [scrollbar-width:none]',
+      ]"
     >
       <div
         class="relative flex flex-col h-full shadow-[0px_4px_6px_-2px_#10182808,0px_12px_16px_-4px_#10182814] md:rounded-t-[0.625rem] lg:rounded-[0.625rem] dark:bg-[#181a1b]/10"
@@ -904,6 +923,7 @@ onUnmounted(() => {
           >
             <template v-if="checkout.step === 1">
               <SectionToggleHeader
+                v-if="showAccountEmail"
                 title="BILLING EMAIL"
                 :icon="assets.mailIcon"
                 v-model="billingMailOpen"
@@ -1135,7 +1155,7 @@ onUnmounted(() => {
               <div id="mobile-guest-target" class="w-full lg:hidden"></div>
 
               <SectionToggleHeader
-                v-if="requiresShipping"
+                v-if="requiresShipping && showShippingAddress"
                 title="SHIPPING ADDRESS"
                 :icon="assets.addressIcon"
                 v-model="shippingOpen"
@@ -1171,6 +1191,7 @@ onUnmounted(() => {
 
             <template v-else-if="checkout.step >= 2">
               <SectionToggleHeader
+                v-if="showAccountEmail"
                 title="BILLING EMAIL"
                 :icon="assets.mailIcon"
                 v-model="billingMailOpen"
@@ -1218,7 +1239,7 @@ onUnmounted(() => {
               </SectionToggleHeader>
 
               <SectionToggleHeader
-                v-if="requiresShipping"
+                v-if="requiresShipping && showShippingAddress"
                 title="SHIPPING ADDRESS"
                 :icon="assets.addressIcon"
                 v-model="shippingOpenTwo"

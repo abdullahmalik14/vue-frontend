@@ -9,21 +9,28 @@ function storePath() {
   return join(root, '.cache', 'cpr-live-orders.json');
 }
 
-function readOrders() {
+function readStore() {
   const file = storePath();
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) return { orders: [], toasts: [] };
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8'));
-    return Array.isArray(parsed) ? parsed : [];
+    if (Array.isArray(parsed)) return { orders: parsed, toasts: [] };
+    return {
+      orders: Array.isArray(parsed?.orders) ? parsed.orders : [],
+      toasts: Array.isArray(parsed?.toasts) ? parsed.toasts : [],
+    };
   } catch {
-    return [];
+    return { orders: [], toasts: [] };
   }
 }
 
-function writeOrders(orders) {
+function writeStore({ orders, toasts }) {
   const file = storePath();
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(orders, null, 2), 'utf8');
+  writeFileSync(file, JSON.stringify({
+    orders: Array.isArray(orders) ? orders : [],
+    toasts: Array.isArray(toasts) ? toasts : [],
+  }, null, 2), 'utf8');
 }
 
 function sendJson(res, body, status = 200) {
@@ -50,7 +57,7 @@ function readBody(req) {
 }
 
 /**
- * Shared CPR demo orders for model + fan (including incognito).
+ * Shared CPR demo orders + toasts for model + fan (including incognito).
  * GET/PUT /__cpr/live-orders
  */
 export function createCprLiveOrdersDevPlugin() {
@@ -62,15 +69,18 @@ export function createCprLiveOrdersDevPlugin() {
         if (url !== ROUTE) return next();
 
         if (req.method === 'GET') {
-          return sendJson(res, { orders: readOrders() });
+          return sendJson(res, readStore());
         }
 
         if (req.method === 'PUT' || req.method === 'POST') {
           try {
             const payload = await readBody(req);
-            const orders = Array.isArray(payload?.orders) ? payload.orders : [];
-            writeOrders(orders);
-            return sendJson(res, { orders });
+            const next = {
+              orders: Array.isArray(payload?.orders) ? payload.orders : [],
+              toasts: Array.isArray(payload?.toasts) ? payload.toasts : [],
+            };
+            writeStore(next);
+            return sendJson(res, next);
           } catch {
             return sendJson(res, { error: 'invalid json' }, 400);
           }

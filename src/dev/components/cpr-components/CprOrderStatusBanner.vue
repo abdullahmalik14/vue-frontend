@@ -11,7 +11,7 @@
 
       <div
         v-if="description || descriptionExtra"
-        class="flex flex-col gap-3.5 md:gap-4"
+        class="flex flex-col "
       >
         <Paragraph
           v-if="description"
@@ -36,7 +36,7 @@
     >
       <div
         v-if="showPrimaryAction"
-        class="filter drop-shadow-[4px_3px_0px_#000000] group hover:drop-shadow-[4px_3px_0px_#07F468]"
+        class="w-max pointer-events-none filter drop-shadow-[4px_3px_0px_#000000] has-[button:hover]:drop-shadow-[4px_3px_0px_#07F468]"
         :class="primaryGrowClass"
       >
         <DashboardPrimaryButton data-action="primary-action"
@@ -50,7 +50,7 @@
 
       <div
         v-if="showSecondaryAction && secondaryActionTheme === 'cprStatusInverse'"
-        class="filter drop-shadow-[2px_3px_0px_#07F468] group hover:drop-shadow-[2px_3px_0px_#000000]"
+        class="w-max pointer-events-none filter drop-shadow-[2px_3px_0px_#07F468] has-[button:hover]:drop-shadow-[2px_3px_0px_#000000]"
         :class="secondaryGrowClass"
       >
         <DashboardPrimaryButton data-action="secondary-action"

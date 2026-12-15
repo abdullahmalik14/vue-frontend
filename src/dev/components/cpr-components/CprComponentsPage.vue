@@ -623,15 +623,30 @@
         </template>
       </NotificationCard>
 
+      <!-- Kinks deadline extended toast for model (Figma 14:182046) -->
       <NotificationCard
         theme="cprOrderAlert"
         variant="notice"
-        :title="t('customRequest.copy.p195')"
-        :description="t('customRequest.copy.p196')"
+        :title="t('customRequest.copy.p636')"
+        :description="t('customRequest.copy.p637')"
         :icon="icons.hourglassCyan"
-        :badge-icon="icons.infoSquare"
-        :closable="false"
-      />
+        :closable="true"
+      >
+        <template #actions>
+          <div class="flex w-full items-end justify-between pt-2">
+            <span class="text-xs text-[#667085]">{{ t('customRequest.copy.p349') }}</span>
+            <DashboardPrimaryButton
+              theme="cprToastLinkNotice"
+              :text="t('customRequest.copy.p102')"
+              :wrapper-overrides="toastBtnWrappers"
+            >
+              <template #rightIcon>
+                <svg class="size-4 shrink-0 text-current" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </template>
+            </DashboardPrimaryButton>
+          </div>
+        </template>
+      </NotificationCard>
 
       <!-- Successfully upload media (Figma 14:179768) -->
       <NotificationCard
@@ -648,6 +663,38 @@
             :left-icon="icons.eye"
             :wrapper-overrides="toastBtnWrappers"
           />
+        </template>
+      </NotificationCard>
+
+      <!-- Fan: model uploaded clip / on the way (Figma 14:178622) -->
+      <NotificationCard
+        theme="cprOrderAlert"
+        variant="notice"
+        :title="t('customRequest.copy.p638')"
+        :description="t('customRequest.copy.p158')"
+        :closable="true"
+      >
+        <template #icon>
+          <div class="relative size-10 shrink-0">
+            <img :src="icons.avatar" alt="" class="size-10 rounded-full object-cover" />
+            <div class="absolute -bottom-2.5 -right-2.5 flex size-[22px] items-center justify-center rounded-lg bg-[#22CCEE]">
+              <img :src="icons.uploadCloud01" alt="" class="size-4 brightness-0 invert" />
+            </div>
+          </div>
+        </template>
+        <template #actions>
+          <div class="flex w-full items-end justify-between pt-2">
+            <span class="text-xs text-[#667085]">{{ t('customRequest.copy.p349') }}</span>
+            <DashboardPrimaryButton
+              theme="cprToastLinkNotice"
+              :text="t('customRequest.copy.p095')"
+              :wrapper-overrides="toastBtnWrappers"
+            >
+              <template #rightIcon>
+                <svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </template>
+            </DashboardPrimaryButton>
+          </div>
         </template>
       </NotificationCard>
 
@@ -1038,12 +1085,13 @@
         </template>
       </NotificationCard>
 
+      <!-- Kinks new order toast for model (Figma 14:181110) -->
       <NotificationCard
         theme="cprOrderAlert"
         variant="notice"
         :title="t('customRequest.copy.p174')"
         :description="t('customRequest.copy.p175')"
-        :closable="false"
+        :closable="true"
       >
         <template #icon>
           <div class="relative size-10 shrink-0">
@@ -1062,7 +1110,7 @@
               :wrapper-overrides="toastBtnWrappers"
             >
             <template #rightIcon>
-              <svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <svg class="size-4 shrink-0 text-current" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </template>
             </DashboardPrimaryButton>
           </div>
@@ -2161,6 +2209,7 @@ const icons = useCprSrcMap({
   alertTriangle: 'alert-triangle.svg',
   alertHexagon: 'alert-hexagon.svg',
   uploadTick: 'upload-tick.svg',
+  uploadCloud01: 'upload-cloud-01.svg',
   eye: 'eye.svg',
   creditCard: 'credit-card-download.svg',
   creditCardUp: 'credit-card-up.svg',

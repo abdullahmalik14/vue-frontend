@@ -16,10 +16,9 @@
     <article
       ref="cardRef"
       data-component="cpr-order-detail-popup"
-      class="flex w-full flex-col bg-gray-50/70 shadow-[0px_0px_10px_0px_rgba(0,0,0,0.25)] dark:bg-[#0C111D]"
-      :style="trackingCardStyle"
+      class="flex min-h-full w-full flex-col bg-gray-50/70 shadow-[0px_0px_10px_0px_rgba(0,0,0,0.25)] dark:bg-[#0C111D]"
     >
-      <header class="flex items-stretch ">
+      <header class="flex shrink-0 items-stretch">
         <div
           class="flex w-14 shrink-0 items-center justify-center self-stretch p-2.5"
           :class="flowStripClass"
@@ -39,6 +38,7 @@
           <button
             type="button"
             data-popup-close
+            data-slideIn-close
             class="inline-flex size-6 shrink-0 items-center justify-center border-0 bg-transparent p-0"
             :aria-label="t('customRequest.copy.p004')"
             @click="emit('update:modelValue', false)"
@@ -48,8 +48,16 @@
         </div>
       </header>
 
-      <template v-if="isAddTracking">
-        <div class="flex w-full flex-col px-4 py-2 ">
+      <template v-if="isUploadClip">
+        <CprUploadClipPopup
+          :model-value="modelValue"
+          @back="backToOrder"
+          @submitted="onClipUploaded"
+        />
+      </template>
+
+      <template v-else-if="isAddTracking">
+        <div class="flex w-full shrink-0 flex-col px-4 py-2 ">
           <button
             type="button"
             class="inline-flex w-fit items-center gap-1 border-0 bg-transparent p-0 text-xs font-medium uppercase leading-[18px] text-[#344054] dark:text-[#bdb8af]"
@@ -60,7 +68,7 @@
           </button>
         </div>
 
-        <div class="flex w-full flex-1 flex-col items-end gap-4 p-4">
+        <div class="flex w-full flex-col items-end gap-4 p-4">
           <div class="flex w-full flex-col gap-4">
             <UnifiedSelect
               :model-value="engine.state.trackingMode"
@@ -95,11 +103,14 @@
               />
             </template>
 
-            <div v-else-if="engine.state.screenshotUrl" class="relative aspect-[642/361] w-full">
+            <div
+              v-else-if="engine.state.screenshotUrl"
+              class="relative w-full overflow-hidden rounded-xl"
+            >
               <img
                 :src="engine.state.screenshotUrl"
                 alt=""
-                class="absolute inset-0 size-full object-cover"
+                class="block max-h-[361px] w-full object-cover object-top"
               />
               <button
                 type="button"
@@ -146,7 +157,7 @@
       </template>
 
       <template v-else-if="isEditRequirements">
-        <div class="flex w-full flex-col px-4 py-2 ">
+        <div class="flex w-full shrink-0 flex-col px-4 py-2 ">
           <button
             type="button"
             class="inline-flex w-fit items-center gap-1 border-0 bg-transparent p-0 text-xs font-medium uppercase leading-[18px] text-[#344054] dark:text-[#bdb8af]"
@@ -157,7 +168,7 @@
           </button>
         </div>
 
-        <div class="flex w-full flex-1 flex-col items-end gap-4 p-4">
+        <div class="flex w-full flex-col items-end gap-4 p-4">
           <div class="flex w-full flex-col gap-4">
             <DashboardTextInput
               v-model="editMessage"
@@ -277,6 +288,47 @@
       </template>
 
       <template v-else>
+      <div class="flex w-full flex-col">
+      <NotificationCard
+        v-if="delayAlert"
+        theme="cprOrderAlert"
+        :variant="delayAlert.variant"
+        :title="delayAlert.title"
+        :description="delayAlert.description"
+        :icon="delayAlert.icon"
+        :closable="false"
+      >
+        <template v-if="delayAlert.footer" #actions>
+          <div
+            v-if="delayAlert.showDecideActions"
+            class="flex w-full flex-wrap items-center justify-end gap-2"
+          >
+            <p class="mr-auto text-xs text-[#bc1b06]">{{ delayAlert.footer }}</p>
+            <DashboardPrimaryButton
+              theme="cprToastWait"
+              :text="t('customRequest.copy.p105')"
+              :left-icon="icons.hourglassWait"
+              :wrapper-overrides="btnWrappers"
+              @click="openWaitConfirm"
+            />
+            <DashboardPrimaryButton
+              theme="cprToastRefund"
+              :text="t('customRequest.copy.p106')"
+              :left-icon="icons.creditCard"
+              :wrapper-overrides="btnWrappers"
+              @click="onRefundOrder"
+            />
+          </div>
+          <p
+            v-else
+            class="w-full pt-1 pb-1 text-right text-xs"
+            :class="delayAlert.footerClass"
+          >
+            {{ delayAlert.footer }}
+          </p>
+        </template>
+      </NotificationCard>
+
       <CprOrderStatusBanner
         v-if="detailView"
         :flow="flow"
@@ -309,7 +361,7 @@
             :icon="icons.monitor"
           />
         </template>
-        <template v-else #primary>
+        <template v-else-if="savedManualTracking" #primary>
           <CprIconLabel :icon="icons.truck" :label="t('customRequest.copy.p247')">
             <a
               href="#"
@@ -318,7 +370,7 @@
             >{{ displayCourier }}</a>
           </CprIconLabel>
         </template>
-        <template v-if="!savedScreenshot" #secondary>
+        <template v-if="savedManualTracking" #secondary>
           <CprIconLabel :icon="icons.mark" :label="t('customRequest.copy.p248')">
             <div class="flex items-center gap-2">
               <p class="text-sm leading-5 text-black dark:text-[#e8e6e3]">{{ displayTrackingNumber }}</p>
@@ -404,6 +456,7 @@
           @click="emit('block')"
         />
       </div>
+      </div>
       </template>
     </article>
   </BasePopup>
@@ -443,6 +496,41 @@
   >
     <OrderDeclinedPopup @close="showDeclinedResult = false" />
   </BasePopup>
+
+  <Teleport to="body">
+    <div
+      v-if="showWaitConfirm"
+      class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+      aria-hidden="true"
+      @click="showWaitConfirm = false"
+    />
+  </Teleport>
+  <BasePopup
+    :model-value="showWaitConfirm"
+    :popup-config="waitConfirmPopupConfig"
+    @update:model-value="showWaitConfirm = $event"
+  >
+    <WaitForModelPopup
+      @cancel="showWaitConfirm = false"
+      @confirm="onConfirmWait"
+    />
+  </BasePopup>
+
+  <Teleport to="body">
+    <div
+      v-if="showRefundSent"
+      class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+      aria-hidden="true"
+      @click="closeRefundSent"
+    />
+  </Teleport>
+  <BasePopup
+    :model-value="showRefundSent"
+    :popup-config="refundSentPopupConfig"
+    @update:model-value="onRefundSentVisibility"
+  >
+    <RefundRequestPopup @close="closeRefundSent" />
+  </BasePopup>
 </template>
 
 <script setup>
@@ -459,6 +547,10 @@ import CprOrderSummaryConversation from '@/dev/components/cpr-components/CprOrde
 import CprOrderSummaryPricing from '@/dev/components/cpr-components/CprOrderSummaryPricing.vue';
 import DeclineOrderPopup from '@/dev/components/cpr-components/DeclineOrderPopup.vue';
 import OrderDeclinedPopup from '@/dev/components/cpr-components/OrderDeclinedPopup.vue';
+import WaitForModelPopup from '@/dev/components/cpr-components/WaitForModelPopup.vue';
+import RefundRequestPopup from '@/dev/components/cpr-components/RefundRequestPopup.vue';
+import CprUploadClipPopup from '@/dev/components/cpr-components/CprUploadClipPopup.vue';
+import NotificationCard from '@/components/ui/card/dashboard/NotificationCard.vue';
 import UnifiedSelect from '@/components/ui/dropdowns/select/UnifiedSelect.vue';
 import DashboardTextInput from '@/components/forms/inputs/DashboardTextInput.vue';
 import ThumbnailUploader from '@/components/media/uploader/parts/ThumbnailUploader.vue';
@@ -471,6 +563,7 @@ import {
 } from '@/dev/utils/customRequest/customRequestOrder.flow.js';
 import { flowVisual } from '@/dev/components/cpr-components/cprCustomRequestOrdersTable.config.js';
 import { useCprLiveOrdersStore } from '@/stores/useCprLiveOrdersStore.js';
+import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createDashboardSidebarSlideInConfig.js';
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -492,26 +585,18 @@ const { t } = useI18n();
 const engine = createCustomRequestOrderEngine();
 const isAddTracking = computed(() => engine.substep === CPR_ORDER_SUBSTEP.addTracking);
 const isEditRequirements = computed(() => engine.substep === CPR_ORDER_SUBSTEP.editRequirements);
+const isUploadClip = computed(() => engine.substep === CPR_ORDER_SUBSTEP.uploadClip);
 const cardRef = ref(null);
-const parentCardHeight = ref(0);
-const trackingCardStyle = computed(() => (
-  (isAddTracking.value || isEditRequirements.value) && parentCardHeight.value
-    ? { minHeight: `${parentCardHeight.value}px` }
-    : undefined
-));
-
-function rememberParentHeight() {
-  const height = cardRef.value?.getBoundingClientRect().height;
-  if (height) parentCardHeight.value = Math.round(height);
-}
 
 function openTrackingStep() {
-  rememberParentHeight();
   engine.goToSubstep(CPR_ORDER_SUBSTEP.addTracking);
 }
 
+function openUploadClipStep() {
+  engine.goToSubstep(CPR_ORDER_SUBSTEP.uploadClip);
+}
+
 function openEditRequirements() {
-  rememberParentHeight();
   seedEditForm();
   engine.goToSubstep(CPR_ORDER_SUBSTEP.editRequirements);
 }
@@ -691,6 +776,7 @@ const trackingModeOptions = computed(() => [
 
 const trackingByOrder = ref({});
 
+/** Local + live-store snapshot of saved tracking for this order card. */
 function snapshotTracking() {
   return {
     trackingMode: engine.state.trackingMode,
@@ -702,13 +788,14 @@ function snapshotTracking() {
   };
 }
 
-function persistTracking() {
+function persistTracking(snapshot = snapshotTracking()) {
   const id = props.row?.id;
-  if (!id) return;
+  if (!id) return snapshot;
   trackingByOrder.value = {
     ...trackingByOrder.value,
-    [id]: snapshotTracking(),
+    [id]: snapshot,
   };
+  return snapshot;
 }
 
 function applyTrackingSnapshot(snapshot) {
@@ -723,7 +810,9 @@ function applyTrackingSnapshot(snapshot) {
 function resetTracking() {
   if (engine.state.screenshotUrl?.startsWith('blob:')) {
     const id = props.row?.id;
-    const kept = id ? trackingByOrder.value[id]?.screenshotUrl : '';
+    const kept = id
+      ? (trackingByOrder.value[id]?.screenshotUrl || props.row?.tracking?.screenshotUrl)
+      : '';
     if (engine.state.screenshotUrl !== kept) {
       URL.revokeObjectURL(engine.state.screenshotUrl);
     }
@@ -732,13 +821,39 @@ function resetTracking() {
 }
 
 function restoreTrackingForRow() {
-  const saved = trackingByOrder.value[props.row?.id];
-  if (saved) applyTrackingSnapshot(saved);
+  const id = props.row?.id;
+  const saved = (id && trackingByOrder.value[id]) || props.row?.tracking || null;
+  if (saved?.trackingSaved) applyTrackingSnapshot(saved);
+  else if (saved) applyTrackingSnapshot(saved);
   else resetTracking();
 }
 
+function fileToDataUrl(file) {
+  return new Promise((resolve) => {
+    if (!file) {
+      resolve('');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+async function resolveScreenshotUrl(url) {
+  if (!url) return '';
+  if (!url.startsWith('blob:')) return url;
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return await fileToDataUrl(blob);
+  } catch {
+    return url;
+  }
+}
+
 function leaveTrackingSubstep() {
-  parentCardHeight.value = 0;
   if (engine.substep) engine.goToSubstep(null);
 }
 
@@ -748,7 +863,26 @@ function backToOrder() {
 }
 
 function onBannerPrimary() {
-  if (detailView.value?.primaryTextKey === 'p083') openTrackingStep();
+  if (detailView.value?.primaryTextKey === 'p083') {
+    openTrackingStep();
+    return;
+  }
+  if (detailView.value?.primaryTextKey === 'p079') {
+    openUploadClipStep();
+  }
+}
+
+function onClipUploaded(clip) {
+  if (props.row?.id && clip) {
+    liveOrders.updateOrder(props.row.id, { clip });
+  }
+  engine.goToSubstep(null);
+  emit('status-change', {
+    statusKey: 'reviewing',
+    action: 'viewClip',
+    orderId: props.row?.id,
+    clip,
+  });
 }
 
 function onTrackingMode(value) {
@@ -772,33 +906,59 @@ function clearScreenshot() {
   engine.setState('screenshotName', '');
 }
 
-const savedScreenshot = computed(() => (
-  engine.state.trackingSaved && engine.state.trackingMode === 'screenshot'
-    ? engine.state.screenshotUrl
-    : ''
-));
+const activeTracking = computed(() => {
+  if (engine.state.trackingSaved) return snapshotTracking();
+  const local = props.row?.id ? trackingByOrder.value[props.row.id] : null;
+  if (local?.trackingSaved) return local;
+  if (props.row?.tracking?.trackingSaved) return props.row.tracking;
+  return local || props.row?.tracking || null;
+});
 
-const displayCourier = computed(() => (
-  engine.state.trackingSaved && engine.state.courier
-    ? engine.state.courier
-    : t('customRequest.copy.p359')
-));
+const savedScreenshot = computed(() => {
+  const tracking = activeTracking.value;
+  if (!tracking?.trackingSaved || tracking.trackingMode !== 'screenshot') return '';
+  return tracking.screenshotUrl || '';
+});
 
-const displayTrackingNumber = computed(() => (
-  engine.state.trackingSaved && engine.state.trackingNumber
-    ? engine.state.trackingNumber
-    : t('customRequest.copy.p360')
-));
+const savedManualTracking = computed(() => {
+  const tracking = activeTracking.value;
+  return Boolean(tracking?.trackingSaved && tracking.trackingMode === 'manual');
+});
 
-function onAddTracking() {
+const displayCourier = computed(() => {
+  const tracking = activeTracking.value;
+  if (savedManualTracking.value && tracking?.courier) return tracking.courier;
+  return t('customRequest.copy.p359');
+});
+
+const displayTrackingNumber = computed(() => {
+  const tracking = activeTracking.value;
+  if (savedManualTracking.value && tracking?.trackingNumber) return tracking.trackingNumber;
+  return t('customRequest.copy.p360');
+});
+
+async function onAddTracking() {
   if (!trackingReady.value) return;
   engine.setState('trackingSaved', true);
-  persistTracking();
+  if (engine.state.trackingMode === 'screenshot') {
+    const stableUrl = await resolveScreenshotUrl(engine.state.screenshotUrl);
+    if (stableUrl && stableUrl !== engine.state.screenshotUrl) {
+      if (engine.state.screenshotUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(engine.state.screenshotUrl);
+      }
+      engine.setState('screenshotUrl', stableUrl);
+    }
+  }
+  const tracking = persistTracking();
+  if (props.row?.id) {
+    liveOrders.updateOrder(props.row.id, { tracking });
+  }
   leaveTrackingSubstep();
   emit('status-change', {
     statusKey: 'complete',
     action: 'viewTracking',
     orderId: props.row?.id,
+    tracking,
   });
 }
 
@@ -809,6 +969,8 @@ function copyTrackingNumber() {
 
 const showDeclineOrder = ref(false);
 const showDeclinedResult = ref(false);
+const showWaitConfirm = ref(false);
+const showRefundSent = ref(false);
 const declineFormKey = ref(0);
 
 const nestedPopupShell = {
@@ -838,9 +1000,53 @@ const declinedResultPopupConfig = {
   width: { '<768': '100%', default: '416px' },
 };
 
+const waitConfirmPopupConfig = {
+  ...nestedPopupShell,
+  width: { '<768': '100%', default: '416px' },
+};
+
+const refundSentPopupConfig = {
+  ...nestedPopupShell,
+  width: { '<768': '100%', default: '416px' },
+};
+
 function closeNestedPopups() {
   showDeclineOrder.value = false;
   showDeclinedResult.value = false;
+  showWaitConfirm.value = false;
+  showRefundSent.value = false;
+}
+
+function openWaitConfirm() {
+  showWaitConfirm.value = true;
+}
+
+function onConfirmWait() {
+  showWaitConfirm.value = false;
+  emit('status-change', {
+    statusKey: 'inDispute',
+    action: 'waitResponse',
+    orderId: props.row?.id,
+    disputePhase: 'waiting',
+  });
+}
+
+function onRefundOrder() {
+  emit('status-change', {
+    statusKey: 'cancelled',
+    action: 'none',
+    orderId: props.row?.id,
+    cancelReason: 'notFulfilledOnTime',
+  });
+  showRefundSent.value = true;
+}
+
+function closeRefundSent() {
+  showRefundSent.value = false;
+}
+
+function onRefundSentVisibility(open) {
+  showRefundSent.value = Boolean(open);
 }
 
 watch(
@@ -870,10 +1076,34 @@ watch(
     if (props.initialSubstep === CPR_ORDER_SUBSTEP.addTracking) {
       engine.goToSubstep(CPR_ORDER_SUBSTEP.addTracking);
     }
+    if (props.initialSubstep === CPR_ORDER_SUBSTEP.uploadClip) {
+      engine.goToSubstep(CPR_ORDER_SUBSTEP.uploadClip);
+    }
     if (props.initialSubstep === CPR_ORDER_SUBSTEP.editRequirements) {
       seedEditForm();
       engine.goToSubstep(CPR_ORDER_SUBSTEP.editRequirements);
     }
+  },
+);
+
+watch(
+  () => props.row?.tracking,
+  (tracking) => {
+    if (!props.modelValue || !tracking?.trackingSaved) return;
+    if (engine.state.trackingSaved && engine.state.trackingMode === tracking.trackingMode) {
+      if (tracking.trackingMode === 'screenshot' && tracking.screenshotUrl) {
+        if (!engine.state.screenshotUrl) applyTrackingSnapshot(tracking);
+      }
+      return;
+    }
+    const id = props.row?.id;
+    if (id) {
+      trackingByOrder.value = {
+        ...trackingByOrder.value,
+        [id]: tracking,
+      };
+    }
+    applyTrackingSnapshot(tracking);
   },
 );
 
@@ -894,7 +1124,7 @@ function onDeclineOrder() {
 
 const icons = useCprSrcMap({
   close: 'x-close.svg',
-  back: 'arrow-left.svg',
+  back: 'chevron-left.svg',
   edit: 'edit-05.svg',
   help: 'help-circle.svg',
   plus: 'plus-square.svg',
@@ -918,6 +1148,11 @@ const icons = useCprSrcMap({
   pay: 'credit-card-download.svg',
   edit02: 'edit-02.svg',
   send: 'send-01.svg',
+  faceSad: 'face-sad.svg',
+  hourglassAlert: 'hourglass-alert.svg',
+  hourglassCyan: 'hourglass-cyan.svg',
+  hourglassWait: 'hourglass-wait.svg',
+  creditCard: 'credit-card-download.svg',
 });
 
 const actionIcons = computed(() => ({
@@ -932,31 +1167,80 @@ const btnWrappers = [
   { target: 'wrapper2', addClass: '!contents' },
 ];
 
-const popupConfig = {
-  actionType: 'popup',
-  position: 'center',
-  customEffect: 'instant',
-  speed: '0ms',
-  closeSpeed: '0ms',
-  closeEffect: 'instant',
-  shouldShowOverlay: false,
+const popupConfig = createDashboardSidebarSlideInConfig({
+  from: 'right',
+  offset: '0px',
   forceZIndex: 21000,
+  shouldShowOverlay: false,
   shouldCloseOnOutsideClick: false,
-  shouldCloseOnEscape: true,
   shouldLockBodyScroll: true,
   scrollable: true,
+  verticalAlign: 'stretch',
   width: { '<768': '100%', default: '674px' },
-  height: { default: 'auto' },
-  maxHeight: { default: '90vh' },
-};
+  height: '100%',
+  containerClass: 'min-h-full',
+});
 
 const flow = computed(() => (props.row?.flow === 'clips' ? 'clips' : 'kinks'));
 
 const detailView = computed(() => (
   props.row
-    ? getOrderDetailView(props.role, flow.value, props.row.statusKey)
+    ? getOrderDetailView(props.role, flow.value, props.row.statusKey, {
+      disputePhase: props.row.disputePhase || '',
+      cancelReason: props.row.cancelReason || '',
+    })
     : null
 ));
+
+const delayAlert = computed(() => {
+  const kind = detailView.value?.delayAlert;
+  if (!kind) return null;
+  if (kind === 'modelDecide') {
+    return {
+      variant: 'error',
+      title: t('customRequest.copy.p186'),
+      description: t('customRequest.copy.p231'),
+      icon: icons.value.faceSad,
+      footer: '',
+      showDecideActions: false,
+      footerClass: 'text-[#bc1b06]',
+    };
+  }
+  if (kind === 'modelWaiting') {
+    return {
+      variant: 'notice',
+      title: t('customRequest.copy.p195'),
+      description: t('customRequest.copy.p635'),
+      icon: icons.value.hourglassCyan,
+      footer: '',
+      showDecideActions: false,
+      footerClass: 'text-[#0E7090]',
+    };
+  }
+  if (kind === 'fanDecide') {
+    return {
+      variant: 'error',
+      title: t('customRequest.copy.p232'),
+      description: t('customRequest.copy.p189'),
+      icon: icons.value.faceSad,
+      footer: t('customRequest.copy.p350'),
+      showDecideActions: true,
+      footerClass: 'text-[#bc1b06]',
+    };
+  }
+  if (kind === 'fanWaiting') {
+    return {
+      variant: 'warning',
+      title: t('customRequest.copy.p172'),
+      description: t('customRequest.copy.p215'),
+      icon: icons.value.hourglassAlert,
+      footer: t('customRequest.copy.p353'),
+      showDecideActions: false,
+      footerClass: 'text-[#bc1b06]',
+    };
+  }
+  return null;
+});
 
 const primaryActionIcon = computed(() => actionIcons.value[detailView.value?.primaryIcon] || '');
 const secondaryActionIcon = computed(() => actionIcons.value[detailView.value?.secondaryIcon] || '');

@@ -8,6 +8,7 @@ export const cprAssetFlags = {
   'alert-square-orange.svg': 'customRequest.icon.alertSquareOrange',
   'alert-triangle.svg': 'customRequest.icon.alertTriangle',
   'arrow-left.svg': 'customRequest.icon.arrowLeft',
+  'chevron-left.svg': 'customRequest.icon.arrowLeft',
   'arrow-up-right.svg': 'customRequest.icon.arrowUpRight',
   'avatar-mango.png': 'customRequest.image.avatarMango',
   'avatar-mangoes.png': 'customRequest.image.avatarMangoes',

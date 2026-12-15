@@ -6,6 +6,7 @@ const KINKS_STEPS = ['p330', 'p331', 'p332', 'p333'];
 export const CPR_ORDER_SUBSTEP = {
   addTracking: 'addTracking',
   editRequirements: 'editRequirements',
+  uploadClip: 'uploadClip',
 };
 
 export function createCustomRequestOrderEngine() {
@@ -21,6 +22,38 @@ export function createCustomRequestOrderEngine() {
       screenshotUrl: '',
       screenshotName: '',
       trackingSaved: false,
+    },
+  });
+}
+
+/** CPR clips upload inside order detail — steps only, no media-page store. */
+export const CPR_UPLOAD_CLIP_STEP = {
+  idle: 1,
+  uploading: 2,
+  processing: 3,
+  thumbnail: 4,
+};
+
+export const CPR_UPLOAD_CLIP_SUBSTEP = {
+  chooseScreenshot: 'chooseScreenshot',
+  uploadThumbnail: 'uploadThumbnail',
+};
+
+export function createCprUploadClipEngine() {
+  return createStepStateEngine({
+    flowId: 'cpr-upload-clip',
+    initialStep: CPR_UPLOAD_CLIP_STEP.idle,
+    urlSync: 'none',
+    persist: false,
+    defaults: {
+      progress: 0,
+      mediaUrl: '',
+      mediaFileName: '',
+      customThumbUrl: '',
+      selectedThumbIndex: 0,
+      blurEnabled: false,
+      blurLevel: '20px',
+      showSuccessToast: false,
     },
   });
 }
@@ -47,8 +80,80 @@ function view(partial) {
     showBlock: false,
     showEditRequirements: false,
     showPayNow: false,
+    delayAlert: '',
     ...partial,
   };
+}
+
+function kinksDelayDecide(role) {
+  if (role === 'model') {
+    return view({
+      titleKey: 'p142',
+      descriptionKey: 'p143',
+      filledCount: 3,
+      activeStep: 3,
+      hintIndex: 2,
+      hintKey: 'p335',
+      showPayment: true,
+      showBlock: true,
+      delayAlert: 'modelDecide',
+    });
+  }
+  return view({
+    titleKey: 'p153',
+    descriptionKey: 'p154',
+    filledCount: 3,
+    activeStep: 3,
+    hintIndex: 2,
+    hintKey: 'p335',
+    showPayment: true,
+    delayAlert: 'fanDecide',
+  });
+}
+
+function kinksDelayWaiting(role) {
+  if (role === 'model') {
+    return view({
+      titleKey: 'p142',
+      descriptionKey: 'p143',
+      filledCount: 3,
+      activeStep: 3,
+      hintIndex: 2,
+      hintKey: 'p335',
+      primaryTextKey: 'p083',
+      primaryIcon: 'tracking-location.svg',
+      showPayment: true,
+      showBlock: true,
+      delayAlert: 'modelWaiting',
+    });
+  }
+  return view({
+    titleKey: 'p153',
+    descriptionKey: 'p154',
+    filledCount: 3,
+    activeStep: 3,
+    hintIndex: 2,
+    hintKey: 'p335',
+    showPayment: true,
+    delayAlert: 'fanWaiting',
+  });
+}
+
+/** Fan: Figma 14:182568 · Model: Figma 14:182782 */
+function cancelledNotFulfilled(role) {
+  if (role === 'fan') {
+    return view({
+      titleKey: 'p166',
+      descriptionKey: 'p167',
+      descriptionExtraKey: 'p168',
+      showSteps: false,
+    });
+  }
+  return view({
+    titleKey: 'p169',
+    descriptionKey: 'p168',
+    showSteps: false,
+  });
 }
 
 /** Banner copy already used on the CPR components page, keyed by role + flow + status. */
@@ -75,6 +180,7 @@ const VIEWS = {
     primaryTextKey: 'p083',
     primaryIcon: 'tracking-location.svg',
     showPayment: true,
+    showBlock: true,
   }),
   'model-kinks-complete': view({
     titleKey: 'p628',
@@ -87,13 +193,7 @@ const VIEWS = {
     showTrackingEdit: true,
     showBlock: true,
   }),
-  'model-kinks-inDispute': view({
-    titleKey: 'p142',
-    descriptionKey: 'p143',
-    filledCount: 3,
-    activeStep: 3,
-    showPayment: true,
-  }),
+  'model-kinks-inDispute': kinksDelayDecide('model'),
   'model-kinks-cancelled': view({
     titleKey: 'p137',
     descriptionKey: 'p138',
@@ -131,6 +231,7 @@ const VIEWS = {
     secondaryTextKey: 'p081',
     secondaryIcon: 'clock-plus.svg',
     secondaryTheme: 'cprStatusInverse',
+    showBlock: true,
   }),
   'model-clips-reviewing': view({
     titleKey: 'p155',
@@ -178,6 +279,8 @@ const VIEWS = {
     titleKey: 'p153',
     descriptionKey: 'p154',
     filledCount: 3,
+    hintIndex: 2,
+    hintKey: 'p335',
     showPayment: true,
   }),
   'fan-kinks-complete': view({
@@ -189,13 +292,7 @@ const VIEWS = {
     showPayment: true,
     showTracking: true,
   }),
-  'fan-kinks-inDispute': view({
-    titleKey: 'p232',
-    descriptionKey: 'p189',
-    filledCount: 3,
-    activeStep: 3,
-    showPayment: true,
-  }),
+  'fan-kinks-inDispute': kinksDelayDecide('fan'),
   'fan-kinks-cancelled': view({
     titleKey: 'p137',
     descriptionKey: 'p138',
@@ -212,6 +309,7 @@ const VIEWS = {
   'fan-clips-processing': view({
     titleKey: 'p145',
     descriptionKey: 'p146',
+    showEditRequirements: true,
   }),
   'fan-clips-pendingPayment': view({
     titleKey: 'p147',
@@ -219,11 +317,15 @@ const VIEWS = {
     filledCount: 2,
     hintIndex: 1,
     hintKey: 'p334',
+    showPayNow: true,
   }),
   'fan-clips-pendingUpload': view({
     titleKey: 'p153',
     descriptionKey: 'p154',
     filledCount: 3,
+    hintIndex: 2,
+    hintKey: 'p340',
+    showPayment: true,
   }),
   'fan-clips-reviewing': view({
     titleKey: 'p157',
@@ -259,7 +361,15 @@ export function orderDetailSteps(flow) {
   return flow === 'clips' ? CLIPS_STEPS : KINKS_STEPS;
 }
 
-export function getOrderDetailView(role, flow, statusKey) {
+export function getOrderDetailView(role, flow, statusKey, extras = {}) {
+  if (flow === 'kinks' && statusKey === 'inDispute') {
+    return extras.disputePhase === 'waiting'
+      ? kinksDelayWaiting(role)
+      : kinksDelayDecide(role);
+  }
+  if (statusKey === 'cancelled' && extras.cancelReason === 'notFulfilledOnTime') {
+    return cancelledNotFulfilled(role);
+  }
   const key = `${role}-${flow}-${statusKey}`;
   return VIEWS[key] || VIEWS[`${role}-${flow}-${role === 'fan' ? 'processing' : 'new'}`] || VIEWS['model-kinks-new'];
 }

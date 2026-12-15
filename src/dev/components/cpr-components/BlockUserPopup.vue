@@ -357,7 +357,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'back', 'view-full-list', 'more', 'unblock']);
 
 const assets = useCprSrcMap({
-  arrowLeft: 'arrow-left.svg',
+  arrowLeft: 'chevron-left.svg',
   searchSm: 'search-sm.svg',
   stars: 'stars-01.svg',
   userCheck: 'user-check-02.svg',

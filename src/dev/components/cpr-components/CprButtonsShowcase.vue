@@ -27,7 +27,7 @@ const iconSrc = useCprSrcMap({
   slashWhite: 'slash-circle-01.webp',
   slashOrange: 'slash-circle-decline.webp',
   messageAlertSquareWhite: 'message-alert-square-white.svg',
-  chevronLeft: 'chevron-left.webp',
+  chevronLeft: 'chevron-left.svg',
   plusSquare: 'plus-square.svg',
   uploadTick: 'upload-tick.svg',
   edit: 'edit-02.svg',
