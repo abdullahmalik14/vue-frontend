@@ -49,6 +49,7 @@ function resolveModelAction(order) {
     if (order.statusKey === 'new') return 'confirmOrder';
     if (order.statusKey === 'pendingPayment') return 'none';
     if (order.statusKey === 'pendingUpload') return 'uploadClip';
+    if (order.statusKey === 'inDispute') return 'uploadClip';
     if (order.statusKey === 'reviewing' || order.statusKey === 'complete') return 'viewClip';
     if (order.statusKey === 'cancelled' || order.statusKey === 'declined') return 'none';
     return MODEL_ACTION[order.statusKey] || 'none';
@@ -64,6 +65,9 @@ function resolveFanAction(order) {
     if (order.statusKey === 'new') return 'requirements';
     if (order.statusKey === 'pendingPayment') return 'payNow';
     if (order.statusKey === 'pendingUpload' || order.statusKey === 'reviewing') return 'none';
+    if (order.statusKey === 'inDispute') {
+      return order.disputePhase === 'waiting' ? 'waitResponse' : 'actionRequired';
+    }
     if (order.statusKey === 'complete') return 'viewClip';
     if (order.statusKey === 'cancelled' || order.statusKey === 'declined') return 'none';
     return FAN_ACTION[order.statusKey] || 'none';
@@ -87,19 +91,25 @@ function resolveDeadline(order) {
       deadlineDisplay: order.deadlineDisplay || 'stacked',
       deadline: order.deadline || '22 Jan 2022',
       deadlineMeta: order.deadlineMeta || 'Due 2 days ago',
-      deadlineMetaTone: order.deadlineMetaTone || 'danger',
+      deadlineMetaTone: 'danger',
     };
   }
+  // Complete / reviewing / shipped — never keep leftover dispute danger red
+  const overdue = order.deadlineMeta === 'Due 2 days ago';
   return {
     deadlineDisplay: order.deadlineDisplay,
     deadline: order.deadline,
     deadlineMeta: order.deadlineMeta,
-    deadlineMetaTone: order.deadlineMetaTone,
+    deadlineMetaTone: overdue ? 'danger' : '',
   };
 }
 
 function deadlineDash() {
-  return { deadlineDisplay: 'dash' };
+  return {
+    deadlineDisplay: 'dash',
+    deadlineMeta: '',
+    deadlineMetaTone: '',
+  };
 }
 
 function deadlineStacked(meta, { danger = false } = {}) {
@@ -107,7 +117,7 @@ function deadlineStacked(meta, { danger = false } = {}) {
     deadlineDisplay: 'stacked',
     deadline: '22 Jan 2022',
     deadlineMeta: meta,
-    ...(danger ? { deadlineMetaTone: 'danger' } : {}),
+    deadlineMetaTone: danger ? 'danger' : '',
   };
 }
 
@@ -152,9 +162,40 @@ function createClipsOrderFromFan({
 
 const API = '/__cpr/live-orders';
 const POLL_MS = 800;
+/** Keep shared store lean — full video data URLs choke Vite + every tab poll. */
+const MAX_PERSISTED_DATA_URL = 80_000;
+
+function sanitizePersistedUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (url.startsWith('blob:')) return '';
+  if (url.startsWith('data:') && url.length > MAX_PERSISTED_DATA_URL) return '';
+  return url;
+}
+
+function leanClip(clip) {
+  if (!clip || typeof clip !== 'object') return null;
+  return {
+    mediaFileName: typeof clip.mediaFileName === 'string' ? clip.mediaFileName : '',
+    thumbnailTab: typeof clip.thumbnailTab === 'string' ? clip.thumbnailTab : '',
+    blurEnabled: !!clip.blurEnabled,
+    blurLevel: Number.isFinite(clip.blurLevel) ? clip.blurLevel : 0,
+    mediaUrl: sanitizePersistedUrl(clip.mediaUrl),
+    thumbnailUrl: sanitizePersistedUrl(clip.thumbnailUrl),
+  };
+}
+
+function leanOrder(order) {
+  if (!order || typeof order !== 'object') return order;
+  if (!('clip' in order)) return order;
+  return { ...order, clip: leanClip(order.clip) };
+}
+
+function leanOrders(orders) {
+  return (Array.isArray(orders) ? orders : []).map(leanOrder);
+}
 
 function fingerprint(orders, toasts) {
-  return JSON.stringify({ orders: orders || [], toasts: toasts || [] });
+  return JSON.stringify({ orders: leanOrders(orders), toasts: toasts || [] });
 }
 
 function seedOrder() {
@@ -221,6 +262,7 @@ export const useCprLiveOrdersStore = defineStore('cprLiveOrders', {
             chatAlert: order.chatAlert,
             waitLabel: resolveWaitLabel(role, order),
             disputePhase: order.disputePhase || '',
+            disputeResolved: Boolean(order.disputeResolved),
             cancelReason: order.cancelReason || '',
             requirements: order.requirements || null,
             tracking: order.tracking || null,
@@ -262,9 +304,11 @@ export const useCprLiveOrdersStore = defineStore('cprLiveOrders', {
 
     async persist() {
       this._saving = true;
-      this._fingerprint = fingerprint(this.orders, this.toasts);
+      const orders = leanOrders(this.orders);
+      this.orders = orders;
+      this._fingerprint = fingerprint(orders, this.toasts);
       try {
-        await putSharedStore({ orders: this.orders, toasts: this.toasts });
+        await putSharedStore({ orders, toasts: this.toasts });
       } catch {
         /* vite plugin not running — restart Vite after this change */
       } finally {
@@ -276,7 +320,12 @@ export const useCprLiveOrdersStore = defineStore('cprLiveOrders', {
       if (this._saving) return;
       try {
         const remote = await fetchSharedStore();
-        if (remote.orders.length || remote.toasts.length) this.applyStore(remote);
+        if (remote.orders.length || remote.toasts.length) {
+          this.applyStore({
+            orders: leanOrders(remote.orders),
+            toasts: remote.toasts,
+          });
+        }
       } catch {
         /* stay on current list */
       }
@@ -323,8 +372,9 @@ export const useCprLiveOrdersStore = defineStore('cprLiveOrders', {
 
     updateOrder(id, patch) {
       if (!id) return;
+      const nextPatch = patch?.clip ? { ...patch, clip: leanClip(patch.clip) } : patch;
       this.orders = this.orders.map((row) => (
-        row.id === id ? { ...row, ...patch } : row
+        row.id === id ? leanOrder({ ...row, ...nextPatch }) : row
       ));
       this._fingerprint = fingerprint(this.orders, this.toasts);
       this.persist();
@@ -368,8 +418,15 @@ export const useCprLiveOrdersStore = defineStore('cprLiveOrders', {
               : deadlineDash();
 
       const disputeDefaults = statusKey === 'inDispute'
-        ? { disputePhase: extra.disputePhase || 'decide' }
-        : { disputePhase: '', waitLabel: '' };
+        ? { disputePhase: extra.disputePhase || 'decide', disputeResolved: false }
+        : {
+          disputePhase: '',
+          waitLabel: '',
+          // Keep resolved flag across complete/reviewing updates unless explicitly set
+          disputeResolved: extra.disputeResolved !== undefined
+            ? Boolean(extra.disputeResolved)
+            : Boolean(current?.disputeResolved),
+        };
 
       const cancelDefaults = statusKey === 'cancelled'
         ? { cancelReason: extra.cancelReason || '', disputePhase: '' }

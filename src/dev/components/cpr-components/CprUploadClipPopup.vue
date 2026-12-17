@@ -595,24 +595,14 @@ function clearCustomThumb() {
 }
 
 async function onSubmit() {
-  let stableMedia = engine.state.mediaUrl;
-  if (mediaFile.value instanceof File && isBlobUrl(stableMedia)) {
-    try {
-      const dataUrl = await fileToDataUrl(mediaFile.value);
-      if (dataUrl) {
-        revokeIfBlobUrl(stableMedia);
-        stableMedia = dataUrl;
-        engine.setState('mediaUrl', dataUrl, { silent: true });
-      }
-    } catch {
-      /* keep blob for session */
-    }
-  }
+  // Never persist full video as data URL — shared live-orders store + poll choke.
+  const thumb = selectedThumbUrl.value || '';
+  const leanThumb = thumb.startsWith('data:') && thumb.length > 80_000 ? '' : thumb;
 
   const payload = {
-    mediaUrl: stableMedia,
+    mediaUrl: '',
     mediaFileName: engine.state.mediaFileName,
-    thumbnailUrl: selectedThumbUrl.value || stableMedia,
+    thumbnailUrl: leanThumb.startsWith('blob:') ? '' : leanThumb,
     thumbnailTab: thumbnailTab.value,
     blurEnabled: blurEnabled.value,
     blurLevel: blurLevel.value,

@@ -16,7 +16,8 @@
     <article
       ref="cardRef"
       data-component="cpr-order-detail-popup"
-      class="flex min-h-full w-full flex-col bg-gray-50/70 shadow-[0px_0px_10px_0px_rgba(0,0,0,0.25)] dark:bg-[#0C111D]"
+      class="flex w-full flex-col bg-gray-50/70 shadow-[0px_0px_10px_0px_rgba(0,0,0,0.25)] dark:bg-[#0C111D]"
+      :class="isChat ? 'h-full min-h-full' : 'min-h-full'"
     >
       <header class="flex shrink-0 items-stretch">
         <div
@@ -53,6 +54,23 @@
           :model-value="modelValue"
           @back="backToOrder"
           @submitted="onClipUploaded"
+        />
+      </template>
+
+      <template v-else-if="isChat">
+        <CprOrderChatPanel
+          :mode="chatMode"
+          :role="role"
+          :party-name="row?.partyHandle || ''"
+          :party-avatar="icons.avatar"
+          :self-avatar="icons.avatar"
+          :order-id="row?.orderId || row?.id || '123456'"
+          :can-start-dispute="Boolean(detailView?.showStartDispute)"
+          :dispute-resolved="isDisputeResolved"
+          @back="backToOrder"
+          @accept-clip="onAcceptClipFromChat"
+          @escalate="onEscalateFromChat"
+          @start-dispute="onStartDisputeFromDetail"
         />
       </template>
 
@@ -406,16 +424,69 @@
         </CprIconLabel>
       </CprOrderPayment>
 
+      <!-- Fan clips complete — Custom clip + Start Dispute Chat (Figma 14:180530 / flow 14:180079) -->
+      <div
+        v-if="detailView?.showDeliveredClip || detailView?.showStartDispute"
+        class="flex w-full flex-col gap-4 px-4 py-6"
+      >
+        <template v-if="detailView?.showDeliveredClip">
+          <p class="w-full text-sm font-semibold leading-5 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p654') }}
+          </p>
+          <div class="flex w-full items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-1">
+              <img :src="icons.film" alt="" class="size-4 shrink-0 object-contain" />
+              <p class="truncate text-sm font-medium leading-5 text-[#0C111D] dark:text-[#dbd8d3]">
+                {{ t('customRequest.copy.p655') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center gap-1 border-0 bg-transparent p-0 text-xs font-medium leading-[18px] text-[#344054] dark:text-[#bdb8af]"
+              @click="onViewDeliveredClip"
+            >
+              <img :src="icons.eye" alt="" class="size-4 object-contain brightness-0 dark:brightness-0 dark:invert" />
+              {{ t('customRequest.copy.p089') }}
+            </button>
+          </div>
+        </template>
+
+        <NotificationCard
+          v-if="detailView?.showStartDispute"
+          theme="cprOrderAlert"
+          variant="error"
+          :description="t('customRequest.copy.p204')"
+          :closable="false"
+          :show-icon="false"
+        >
+          <template #actions>
+            <div class="flex w-full items-end justify-end pt-2">
+              <DashboardPrimaryButton
+                theme="cprStartDisputeChat"
+                :text="t('customRequest.copy.p127')"
+                :left-icon="icons.messageAlert"
+                :wrapper-overrides="btnWrappers"
+                @click="onStartDisputeFromDetail"
+              />
+            </div>
+          </template>
+        </NotificationCard>
+      </div>
+
       <CprOrderSummaryConversation
         :flow="flow"
         :avatar="icons.avatar"
         :name="row?.partyHandle || ''"
         :email="t('customRequest.copy.p234')"
-        :party-label-text="role === 'model' ? t('customRequest.orders.columns.from') : ''"
-        :message-label-text="role === 'model' ? t('customRequest.copy.p610') : ''"
+        :party-label-text="role === 'model' ? t('customRequest.orders.columns.from') : t('customRequest.orders.columns.to')"
+        :message-label-text="role === 'model' ? t('customRequest.copy.p610') : t('customRequest.copy.p609')"
+        :chat-button-text="(detailView?.showStartDispute || detailView?.showDeliveredClip || isDisputeResolved)
+          ? t('customRequest.copy.p653')
+          : ''"
         :request-title="role === 'fan' && flow === 'kinks' ? t('customRequest.copy.p240') : ''"
         :request-description="role === 'fan' && flow === 'kinks' ? t('customRequest.copy.p241') : ''"
         :message="savedRequirements?.message || t('customRequest.copy.p238')"
+        @open-chat="onOpenChat"
       />
 
       <CprOrderSummaryPricing
@@ -531,6 +602,44 @@
   >
     <RefundRequestPopup @close="closeRefundSent" />
   </BasePopup>
+
+  <Teleport to="body">
+    <div
+      v-if="showFileComplaint"
+      class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+      aria-hidden="true"
+      @click="showFileComplaint = false"
+    />
+  </Teleport>
+  <BasePopup
+    :model-value="showFileComplaint"
+    :popup-config="fileComplaintPopupConfig"
+    @update:model-value="showFileComplaint = $event"
+  >
+    <FileComplaintPopup
+      @back="showFileComplaint = false"
+      @start-chat="onStartDisputeChat"
+    />
+  </BasePopup>
+
+  <Teleport to="body">
+    <div
+      v-if="showMarkResolved"
+      class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+      aria-hidden="true"
+      @click="showMarkResolved = false"
+    />
+  </Teleport>
+  <BasePopup
+    :model-value="showMarkResolved"
+    :popup-config="fileComplaintPopupConfig"
+    @update:model-value="showMarkResolved = $event"
+  >
+    <CprMarkOrderResolvedPopup
+      @back="showMarkResolved = false"
+      @confirm="onConfirmMarkResolved"
+    />
+  </BasePopup>
 </template>
 
 <script setup>
@@ -550,6 +659,9 @@ import OrderDeclinedPopup from '@/dev/components/cpr-components/OrderDeclinedPop
 import WaitForModelPopup from '@/dev/components/cpr-components/WaitForModelPopup.vue';
 import RefundRequestPopup from '@/dev/components/cpr-components/RefundRequestPopup.vue';
 import CprUploadClipPopup from '@/dev/components/cpr-components/CprUploadClipPopup.vue';
+import CprOrderChatPanel from '@/dev/components/cpr-components/CprOrderChatPanel.vue';
+import FileComplaintPopup from '@/dev/components/cpr-components/FileComplaintPopup.vue';
+import CprMarkOrderResolvedPopup from '@/dev/components/cpr-components/CprMarkOrderResolvedPopup.vue';
 import NotificationCard from '@/components/ui/card/dashboard/NotificationCard.vue';
 import UnifiedSelect from '@/components/ui/dropdowns/select/UnifiedSelect.vue';
 import DashboardTextInput from '@/components/forms/inputs/DashboardTextInput.vue';
@@ -586,7 +698,25 @@ const engine = createCustomRequestOrderEngine();
 const isAddTracking = computed(() => engine.substep === CPR_ORDER_SUBSTEP.addTracking);
 const isEditRequirements = computed(() => engine.substep === CPR_ORDER_SUBSTEP.editRequirements);
 const isUploadClip = computed(() => engine.substep === CPR_ORDER_SUBSTEP.uploadClip);
+const isChat = computed(() => engine.substep === CPR_ORDER_SUBSTEP.chat);
+const chatMode = ref('chat');
+const showFileComplaint = ref(false);
+const showMarkResolved = ref(false);
+/** Local latch — hides Start Dispute even if row sync lags after resolve */
+const disputeResolvedLocal = ref(false);
 const cardRef = ref(null);
+
+watch(
+  () => [props.row?.id, props.row?.disputeResolved],
+  () => {
+    disputeResolvedLocal.value = Boolean(props.row?.disputeResolved);
+  },
+  { immediate: true },
+);
+
+const isDisputeResolved = computed(() => (
+  Boolean(props.row?.disputeResolved) || disputeResolvedLocal.value
+));
 
 function openTrackingStep() {
   engine.goToSubstep(CPR_ORDER_SUBSTEP.addTracking);
@@ -594,6 +724,63 @@ function openTrackingStep() {
 
 function openUploadClipStep() {
   engine.goToSubstep(CPR_ORDER_SUBSTEP.uploadClip);
+}
+
+function openChatStep(mode = 'chat') {
+  chatMode.value = ['dispute', 'escalated', 'resolved'].includes(mode) ? mode : 'chat';
+  engine.goToSubstep(CPR_ORDER_SUBSTEP.chat);
+}
+
+/** OPEN CHAT / CHAT HISTORY — dispute CTA is separate on fan complete (Figma 14:180530) */
+function onOpenChat() {
+  // Already resolved → reopen closed dispute thread, not Start Dispute chat
+  openChatStep(isDisputeResolved.value ? 'resolved' : 'chat');
+}
+
+/** Start Dispute Chat on complete detail → file-complaint popup → dispute chat */
+function onStartDisputeFromDetail() {
+  showFileComplaint.value = true;
+}
+
+function onStartDisputeChat() {
+  showFileComplaint.value = false;
+  openChatStep('dispute');
+  // Table → In Dispute (In Progress) + model toast (Figma 13:145814)
+  emit('status-change', {
+    statusKey: 'inDispute',
+    action: 'disputeStarted',
+    orderId: props.row?.id,
+  });
+}
+
+function onViewDeliveredClip() {
+  emit('status-change', {
+    statusKey: 'complete',
+    action: 'viewClip',
+    orderId: props.row?.id,
+  });
+}
+
+/** “Our dispute has been resolved” → mark-resolved popup (Figma 14:180525) */
+function onAcceptClipFromChat() {
+  showMarkResolved.value = true;
+}
+
+function onConfirmMarkResolved() {
+  showMarkResolved.value = false;
+  chatMode.value = 'resolved';
+  disputeResolvedLocal.value = true;
+  // Model toast — fan marked dispute resolved (Figma 14:180617)
+  emit('status-change', {
+    statusKey: 'complete',
+    action: 'disputeResolved',
+    orderId: props.row?.id,
+  });
+}
+
+function onEscalateFromChat() {
+  // Figma 14:180330 — escalated dispute chat (support involved)
+  chatMode.value = 'escalated';
 }
 
 function openEditRequirements() {
@@ -855,6 +1042,7 @@ async function resolveScreenshotUrl(url) {
 
 function leaveTrackingSubstep() {
   if (engine.substep) engine.goToSubstep(null);
+  chatMode.value = 'chat';
 }
 
 function backToOrder() {
@@ -1010,11 +1198,18 @@ const refundSentPopupConfig = {
   width: { '<768': '100%', default: '416px' },
 };
 
+const fileComplaintPopupConfig = {
+  ...nestedPopupShell,
+  width: { '<768': '100%', default: '512px' },
+};
+
 function closeNestedPopups() {
   showDeclineOrder.value = false;
   showDeclinedResult.value = false;
   showWaitConfirm.value = false;
   showRefundSent.value = false;
+  showFileComplaint.value = false;
+  showMarkResolved.value = false;
 }
 
 function openWaitConfirm() {
@@ -1153,6 +1348,9 @@ const icons = useCprSrcMap({
   hourglassCyan: 'hourglass-cyan.svg',
   hourglassWait: 'hourglass-wait.svg',
   creditCard: 'credit-card-download.svg',
+  film: 'order-type-film-02.svg',
+  eye: 'eye.svg',
+  messageAlert: 'message-alert-square-white.svg',
 });
 
 const actionIcons = computed(() => ({
@@ -1183,23 +1381,24 @@ const popupConfig = createDashboardSidebarSlideInConfig({
 
 const flow = computed(() => (props.row?.flow === 'clips' ? 'clips' : 'kinks'));
 
-const detailView = computed(() => (
-  props.row
-    ? getOrderDetailView(props.role, flow.value, props.row.statusKey, {
-      disputePhase: props.row.disputePhase || '',
-      cancelReason: props.row.cancelReason || '',
-    })
-    : null
-));
+const detailView = computed(() => {
+  if (!props.row) return null;
+  return getOrderDetailView(props.role, flow.value, props.row.statusKey, {
+    disputePhase: props.row.disputePhase || '',
+    cancelReason: props.row.cancelReason || '',
+    disputeResolved: isDisputeResolved.value,
+  });
+});
 
 const delayAlert = computed(() => {
   const kind = detailView.value?.delayAlert;
   if (!kind) return null;
+  const isClips = flow.value === 'clips';
   if (kind === 'modelDecide') {
     return {
       variant: 'error',
       title: t('customRequest.copy.p186'),
-      description: t('customRequest.copy.p231'),
+      description: t(isClips ? 'customRequest.copy.p187' : 'customRequest.copy.p231'),
       icon: icons.value.faceSad,
       footer: '',
       showDecideActions: false,
@@ -1210,7 +1409,7 @@ const delayAlert = computed(() => {
     return {
       variant: 'notice',
       title: t('customRequest.copy.p195'),
-      description: t('customRequest.copy.p635'),
+      description: t(isClips ? 'customRequest.copy.p196' : 'customRequest.copy.p635'),
       icon: icons.value.hourglassCyan,
       footer: '',
       showDecideActions: false,
@@ -1220,7 +1419,7 @@ const delayAlert = computed(() => {
   if (kind === 'fanDecide') {
     return {
       variant: 'error',
-      title: t('customRequest.copy.p232'),
+      title: t(isClips ? 'customRequest.copy.p188' : 'customRequest.copy.p232'),
       description: t('customRequest.copy.p189'),
       icon: icons.value.faceSad,
       footer: t('customRequest.copy.p350'),
@@ -1229,6 +1428,18 @@ const delayAlert = computed(() => {
     };
   }
   if (kind === 'fanWaiting') {
+    // Clips wait (Figma 14:190312) — cyan/notice; kinks keep amber warning
+    if (isClips) {
+      return {
+        variant: 'notice',
+        title: t('customRequest.copy.p172'),
+        description: t('customRequest.copy.p173'),
+        icon: icons.value.hourglassCyan,
+        footer: t('customRequest.copy.p348'),
+        showDecideActions: false,
+        footerClass: 'text-[#0E7090]',
+      };
+    }
     return {
       variant: 'warning',
       title: t('customRequest.copy.p172'),

@@ -215,6 +215,7 @@
               :title="toastView(toast).title"
               :description="toastView(toast).description"
               :icon="toastView(toast).icon"
+              :badge-icon="toastView(toast).avatar ? '' : toastView(toast).badgeIcon"
               :closable="true"
               @close="dismissToast(toast.id)"
             >
@@ -255,7 +256,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/useAuthStore.js';
@@ -369,6 +370,11 @@ const isModel = computed(() => tableRole.value === 'model');
 onMounted(() => {
   liveOrders.ensureSeed();
   liveOrders.hydrateFromStorage();
+});
+
+onBeforeUnmount(() => {
+  clipApproveTimers.forEach((timer) => clearTimeout(timer));
+  clipApproveTimers.clear();
 });
 
 const liveRows = computed(() => {
@@ -540,10 +546,10 @@ function setRowStatus(row, statusKey, action = 'none', orderId = '', extra = {})
   }
   orderStatusOverrides.value = {
     ...orderStatusOverrides.value,
-    [id]: { statusKey, action },
+    [id]: { statusKey, action, ...extra },
   };
   if (activeOrder.value?.id === id) {
-    activeOrder.value = { ...activeOrder.value, statusKey, action };
+    activeOrder.value = { ...activeOrder.value, statusKey, action, ...extra };
   }
 }
 
@@ -565,6 +571,45 @@ function onOrderStatusChange({
     ...(disputePhase !== undefined ? { disputePhase } : {}),
     ...(cancelReason !== undefined ? { cancelReason } : {}),
   };
+  // Fan started dispute → status In Dispute (stays under In Progress) + model toast
+  if (action === 'disputeStarted') {
+    setRowStatus(row, 'inDispute', 'none', orderId, { disputePhase: '' });
+    liveOrders.pushToast({
+      role: 'model',
+      type: 'disputeStarted',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
+    showNotice('Order moved to In Dispute (In Progress). Model toast queued.');
+    return;
+  }
+  if (action === 'disputeResolved') {
+    // Back to Complete — hide Start Dispute CTA forever for this order
+    const id = resolveLiveOrderId(row, orderId);
+    setRowStatus(row, 'complete', 'none', orderId, {
+      disputeResolved: true,
+      disputePhase: '',
+    });
+    // Force active row flag immediately (don't wait on liveRows recompute)
+    if (activeOrder.value?.id === id) {
+      activeOrder.value = {
+        ...activeOrder.value,
+        statusKey: 'complete',
+        action: 'none',
+        disputeResolved: true,
+        disputePhase: '',
+      };
+    }
+    liveOrders.pushToast({
+      role: 'model',
+      type: 'disputeResolved',
+      orderId: row.id,
+      orderLabel: row.orderId || '',
+    });
+    showNotice('Dispute resolved → Complete (no dispute warning again).');
+    return;
+  }
+
   setRowStatus(row, statusKey, action, orderId, extra);
   if (statusKey === 'pendingPayment') {
     liveOrders.pushToast({
@@ -582,6 +627,8 @@ function onOrderStatusChange({
       orderLabel: row.orderId || '',
     });
     showNotice('Clip uploaded. Fan should see on-the-way toast.');
+    // TEMP demo only — auto-approve reviewing → complete after 3s (replace with real review later)
+    scheduleClipAutoApprove(row);
   } else if (statusKey === 'complete') {
     if (row.flow !== 'clips') {
       liveOrders.pushToast({
@@ -669,10 +716,58 @@ const icons = useCprSrcMap({
   hourglassCyan: 'hourglass-cyan.svg',
   checkBadge: 'check-badge.svg',
   faceHappy: 'face-happy.svg',
+  faceSad: 'face-sad.svg',
+  infoSquare: 'info-square.svg',
+  alertTriangle: 'alert-triangle.svg',
   kinksBadge: 'kinks-badge.svg',
   creditCardUp: 'credit-card-up.svg',
   uploadCloud01: 'upload-cloud-01.svg',
+  messageAlert: 'chat-message-alert.svg',
+  chatHandshake: 'chat-message-badge.svg',
 });
+
+/** TEMP: reviewing → complete after 3s. Change / remove when real approval lands. */
+const CLIP_AUTO_APPROVE_MS = 3000;
+const clipApproveTimers = new Map();
+
+function clearClipAutoApprove(orderId) {
+  const timer = clipApproveTimers.get(orderId);
+  if (timer != null) {
+    clearTimeout(timer);
+    clipApproveTimers.delete(orderId);
+  }
+}
+
+function scheduleClipAutoApprove(row) {
+  const id = row?.id;
+  if (!id) return;
+  const live = liveOrders.orders.find((item) => item.id === id);
+  if ((live?.flow || row.flow) !== 'clips') return;
+
+  clearClipAutoApprove(id);
+  const timer = window.setTimeout(() => {
+    clipApproveTimers.delete(id);
+    const current = liveOrders.orders.find((item) => item.id === id);
+    if (!current || current.statusKey !== 'reviewing') return;
+
+    liveOrders.setStatus(id, 'complete');
+    syncActiveOrder(id);
+    liveOrders.pushToast({
+      role: 'model',
+      type: 'clipApproved',
+      orderId: id,
+      orderLabel: current.orderId || '',
+    });
+    liveOrders.pushToast({
+      role: 'fan',
+      type: 'clipAvailable',
+      orderId: id,
+      orderLabel: current.orderId || '',
+    });
+    showNotice('TEMP: clip auto-approved after 3s → Complete (change later).');
+  }, CLIP_AUTO_APPROVE_MS);
+  clipApproveTimers.set(id, timer);
+}
 
 const toastBtnWrappers = [
   { target: 'wrapper1', addClass: '!contents' },
@@ -758,9 +853,90 @@ function toastView(toast) {
       title: t('customRequest.copy.p626'),
       description: t('customRequest.copy.p627'),
       icon: icons.value.faceHappy,
+      badgeIcon: icons.value.infoSquare,
       avatar: '',
       linkTheme: 'cprToastLinkSuccess',
       linkText: t('customRequest.copy.p095'),
+    };
+  }
+  // Model — clip approved (Figma 14:189952)
+  if (toast.type === 'clipApproved') {
+    return {
+      variant: 'success-teal',
+      title: t('customRequest.copy.p220'),
+      description: '',
+      icon: icons.value.faceHappy,
+      badgeIcon: icons.value.infoSquare,
+      avatar: '',
+      linkTheme: 'cprToastLinkSuccess',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  // Fan — clip available after approve (Figma 14:190041)
+  if (toast.type === 'clipAvailable') {
+    return {
+      variant: 'success-teal',
+      title: t('customRequest.copy.p643'),
+      description: '',
+      icon: icons.value.faceHappy,
+      badgeIcon: icons.value.infoSquare,
+      avatar: '',
+      linkTheme: 'cprToastLinkSuccess',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  // Model — pending upload overdue (Figma 14:190045)
+  if (toast.type === 'clipUploadOverdue') {
+    return {
+      variant: 'error',
+      title: t('customRequest.copy.p183'),
+      description: t('customRequest.copy.p184'),
+      icon: icons.value.faceSad,
+      badgeIcon: icons.value.alertTriangle,
+      avatar: '',
+      linkTheme: 'cprToastLinkError',
+      linkText: t('customRequest.copy.p095'),
+    };
+  }
+  // Fan — model missed upload deadline (Figma 14:190045)
+  if (toast.type === 'clipUploadFailed') {
+    return {
+      variant: 'error',
+      title: t('customRequest.copy.p221'),
+      description: t('customRequest.copy.p222'),
+      icon: icons.value.faceSad,
+      badgeIcon: icons.value.alertTriangle,
+      avatar: '',
+      linkTheme: 'cprToastLinkError',
+      linkText: t('customRequest.copy.p099'),
+    };
+  }
+  // Model — fan started dispute (Figma 13:145814)
+  if (toast.type === 'disputeStarted') {
+    return {
+      variant: 'warning',
+      title: t('customRequest.copy.p661'),
+      description: '',
+      icon: icons.value.messageAlert || icons.value.faceSad,
+      badgeIcon: icons.value.alertTriangle,
+      avatar: '',
+      linkTheme: 'cprToastLinkError',
+      linkText: t('customRequest.copy.p102'),
+    };
+  }
+  // Model — fan marked dispute resolved (Figma 14:180617)
+  if (toast.type === 'disputeResolved') {
+    return {
+      variant: 'success-teal',
+      title: `${t('customRequest.copy.p377')} ${t('customRequest.copy.p378')}`,
+      description: '',
+      icon: '',
+      avatar: icons.value.avatar,
+      badgeClass: 'bg-[#2ed3b7]',
+      badgeIcon: icons.value.chatHandshake || icons.value.checkBadge,
+      badgeIconClass: 'brightness-0 invert',
+      linkTheme: 'cprToastLinkSuccess',
+      linkText: t('customRequest.copy.p102'),
     };
   }
   return {
@@ -768,6 +944,7 @@ function toastView(toast) {
     title: '',
     description: '',
     icon: '',
+    badgeIcon: '',
     avatar: '',
     linkTheme: 'cprToastLinkNotice',
     linkText: t('customRequest.copy.p095'),

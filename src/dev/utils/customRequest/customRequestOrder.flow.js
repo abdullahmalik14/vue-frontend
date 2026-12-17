@@ -7,6 +7,8 @@ export const CPR_ORDER_SUBSTEP = {
   addTracking: 'addTracking',
   editRequirements: 'editRequirements',
   uploadClip: 'uploadClip',
+  /** Order chat / dispute chat panel inside detail popup (Figma 14:180080). */
+  chat: 'chat',
 };
 
 export function createCustomRequestOrderEngine() {
@@ -81,6 +83,9 @@ function view(partial) {
     showEditRequirements: false,
     showPayNow: false,
     delayAlert: '',
+    /** Fan clips complete — delivered file + Start Dispute Chat (Figma 14:180530) */
+    showDeliveredClip: false,
+    showStartDispute: false,
     ...partial,
   };
 }
@@ -123,6 +128,61 @@ function kinksDelayWaiting(role) {
       primaryTextKey: 'p083',
       primaryIcon: 'tracking-location.svg',
       showPayment: true,
+      showBlock: true,
+      delayAlert: 'modelWaiting',
+    });
+  }
+  return view({
+    titleKey: 'p153',
+    descriptionKey: 'p154',
+    filledCount: 3,
+    activeStep: 3,
+    hintIndex: 2,
+    hintKey: 'p335',
+    showPayment: true,
+    delayAlert: 'fanWaiting',
+  });
+}
+
+/** Clips pending-upload delay — Figma 14:190045 (model can still upload). */
+function clipsDelayDecide(role) {
+  if (role === 'model') {
+    return view({
+      titleKey: 'p142',
+      descriptionKey: 'p149',
+      filledCount: 3,
+      activeStep: 3,
+      hintIndex: 2,
+      hintKey: 'p335',
+      primaryTextKey: 'p079',
+      primaryIcon: 'upload-cloud.svg',
+      showBlock: true,
+      delayAlert: 'modelDecide',
+    });
+  }
+  return view({
+    titleKey: 'p153',
+    descriptionKey: 'p154',
+    filledCount: 3,
+    activeStep: 3,
+    hintIndex: 2,
+    hintKey: 'p335',
+    showPayment: true,
+    delayAlert: 'fanDecide',
+  });
+}
+
+function clipsDelayWaiting(role) {
+  if (role === 'model') {
+    return view({
+      titleKey: 'p142',
+      descriptionKey: 'p149',
+      filledCount: 3,
+      activeStep: 3,
+      hintIndex: 2,
+      hintKey: 'p335',
+      primaryTextKey: 'p079',
+      primaryIcon: 'upload-cloud.svg',
       showBlock: true,
       delayAlert: 'modelWaiting',
     });
@@ -243,12 +303,7 @@ const VIEWS = {
     descriptionKey: 'p160',
     filledCount: 5,
   }),
-  'model-clips-inDispute': view({
-    titleKey: 'p155',
-    descriptionKey: 'p156',
-    filledCount: 4,
-    activeStep: 4,
-  }),
+  'model-clips-inDispute': clipsDelayDecide('model'),
   'model-clips-cancelled': view({
     titleKey: 'p166',
     descriptionKey: 'p167',
@@ -336,13 +391,10 @@ const VIEWS = {
     titleKey: 'p161',
     descriptionKey: 'p162',
     filledCount: 5,
+    showDeliveredClip: true,
+    showStartDispute: true,
   }),
-  'fan-clips-inDispute': view({
-    titleKey: 'p188',
-    descriptionKey: 'p189',
-    filledCount: 3,
-    activeStep: 3,
-  }),
+  'fan-clips-inDispute': clipsDelayDecide('fan'),
   'fan-clips-cancelled': view({
     titleKey: 'p166',
     descriptionKey: 'p167',
@@ -362,14 +414,28 @@ export function orderDetailSteps(flow) {
 }
 
 export function getOrderDetailView(role, flow, statusKey, extras = {}) {
-  if (flow === 'kinks' && statusKey === 'inDispute') {
-    return extras.disputePhase === 'waiting'
-      ? kinksDelayWaiting(role)
-      : kinksDelayDecide(role);
+  if (statusKey === 'inDispute') {
+    if (flow === 'clips') {
+      return extras.disputePhase === 'waiting'
+        ? clipsDelayWaiting(role)
+        : clipsDelayDecide(role);
+    }
+    if (flow === 'kinks') {
+      return extras.disputePhase === 'waiting'
+        ? kinksDelayWaiting(role)
+        : kinksDelayDecide(role);
+    }
   }
   if (statusKey === 'cancelled' && extras.cancelReason === 'notFulfilledOnTime') {
     return cancelledNotFulfilled(role);
   }
   const key = `${role}-${flow}-${statusKey}`;
-  return VIEWS[key] || VIEWS[`${role}-${flow}-${role === 'fan' ? 'processing' : 'new'}`] || VIEWS['model-kinks-new'];
+  const view = VIEWS[key]
+    || VIEWS[`${role}-${flow}-${role === 'fan' ? 'processing' : 'new'}`]
+    || VIEWS['model-kinks-new'];
+  // Fan already resolved this order's dispute — never show Start Dispute warning again
+  if (view?.showStartDispute && extras.disputeResolved) {
+    return { ...view, showStartDispute: false };
+  }
+  return view;
 }

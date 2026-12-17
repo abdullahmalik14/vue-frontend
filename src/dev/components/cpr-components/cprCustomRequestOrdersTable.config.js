@@ -398,19 +398,19 @@ export function getOrderTableColumns(role) {
     {
       key: 'deadline',
       label: 'Deadline',
-      basis: 'min-w-0 shrink-0 basis-[12%]',
+      basis: 'min-w-0 shrink-0 basis-[12.5rem] min-w-[12.5rem]',
       grow: false,
     },
     {
       key: 'createDate',
       label: 'Create Date',
-      basis: 'min-w-0 shrink-0 basis-[11%]',
+      basis: 'min-w-0 shrink-0 basis-[10%]',
       grow: false,
     },
     {
       key: 'total',
       label: 'Total',
-      basis: 'min-w-0 shrink-0 basis-[9%]',
+      basis: 'min-w-0 shrink-0 basis-[8%]',
       grow: false,
     },
     {
@@ -438,7 +438,11 @@ const base = {
 
 /** @param {'dash' | 'stacked'} display */
 function deadlineDash() {
-  return { deadlineDisplay: 'dash' };
+  return {
+    deadlineDisplay: 'dash',
+    deadlineMeta: '',
+    deadlineMetaTone: '',
+  };
 }
 
 function deadlineStacked(meta, { danger = false } = {}) {
@@ -446,7 +450,7 @@ function deadlineStacked(meta, { danger = false } = {}) {
     deadlineDisplay: 'stacked',
     deadline: '22 Jan 2022',
     deadlineMeta: meta,
-    ...(danger ? { deadlineMetaTone: 'danger' } : {}),
+    deadlineMetaTone: danger ? 'danger' : '',
   };
 }
 
@@ -579,10 +583,10 @@ const demoRowsByVariant = {
     {
       id: 6,
       ...base,
-      ...deadlineStacked('uploaded on Sep 30 2023'),
+      ...deadlineStacked('Due 2 days ago', { danger: true }),
       partyHandle: '@Mangoes4eva',
       statusKey: 'inDispute',
-      action: 'viewClip',
+      action: 'uploadClip',
       chat: true,
       chatDot: true,
       chatAlert: true,
@@ -733,7 +737,7 @@ const demoRowsByVariant = {
     {
       id: 6,
       ...base,
-      ...deadlineStacked('uploaded on Sep 30 2023'),
+      ...deadlineStacked('Due 2 days ago', { danger: true }),
       partyHandle: '@princesscarrotpop',
       statusKey: 'inDispute',
       action: 'actionRequired',

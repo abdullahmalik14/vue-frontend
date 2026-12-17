@@ -103,7 +103,7 @@
                 </span>
                 <span
                   v-if="row.deadlineMeta"
-                  class="text-xs leading-[18px]"
+                  class="whitespace-nowrap text-xs leading-[18px]"
                   :style="{ color: deadlineMetaColor(row) }"
                 >
                   {{ shownDeadlineMeta(row.deadlineMeta) }}
@@ -313,7 +313,8 @@
       </template>
 
       <template #cell.deadline="{ row }">
-        <div class="flex h-14 w-full flex-col justify-center gap-0.5 pl-1 pr-2">
+        <!-- Figma 14:176132 — complete: dark date + grey uploaded meta, single line -->
+        <div class="flex h-14 w-full flex-col justify-center gap-0.5 overflow-visible pl-1 pr-2">
           <template v-if="isDeadlineDash(row)">
             <span
               class="text-[12.5px] font-normal leading-[17.8px]"
@@ -324,14 +325,14 @@
           </template>
           <template v-else>
             <span
-              class="text-xs font-semibold leading-[18px]"
+              class="whitespace-nowrap text-xs font-semibold leading-[18px]"
               :style="{ color: deadlinePrimaryColor(row) }"
             >
               {{ shownDate(row.deadline) }}
             </span>
             <span
               v-if="row.deadlineMeta"
-              class="text-[12.5px] font-normal leading-[17.8px]"
+              class="whitespace-nowrap text-[12.5px] font-normal leading-[17.8px]"
               :style="{ color: deadlineMetaColor(row) }"
             >
               {{ shownDeadlineMeta(row.deadlineMeta) }}
@@ -835,13 +836,14 @@ const tableTheme = {
 .cpr-orders-table :deep(.cpr-orders-ft-header),
 .cpr-orders-table :deep(.cpr-orders-ft-row) {
   display: grid !important;
+  /* Deadline track must fit "uploaded on Sep 30 2023" at 100% zoom (Figma 14:176132) */
   grid-template-columns:
-    11%
-    13%
-    10.5rem
+    10%
     12%
-    11%
-    9%
+    10.5rem
+    minmax(12.5rem, 15%)
+    10%
+    8%
     minmax(0, 1fr)
     4.5rem;
   width: 100%;
@@ -854,6 +856,12 @@ const tableTheme = {
   max-width: none !important;
   min-width: 0 !important;
   flex: none !important;
+}
+
+/* Deadline col — keep full "uploaded on Sep 30 2023" visible at 100% zoom */
+.cpr-orders-table :deep(.cpr-orders-ft-header > div:nth-child(4)),
+.cpr-orders-table :deep(.cpr-orders-ft-row > div:nth-child(4)) {
+  overflow: visible !important;
 }
 
 /* Figma utilities — pink unread dot, top-right of icon */

@@ -40,12 +40,17 @@
       :class="outgoing ? 'items-end' : 'items-start'"
     >
       <div
+        v-if="image"
+        class="relative h-[137px] w-[261px] max-w-full overflow-hidden shadow-[0_0_10px_-34px_rgba(0,0,0,0.1)]"
+      >
+        <img :src="image" alt="" class="size-full object-cover" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-50% to-black/70" />
+      </div>
+      <div
         v-for="(text, index) in texts"
         :key="index"
-        class="w-max max-w-[400px] min-w-[80px] p-3 text-base leading-normal tracking-[0.04px] text-[#0C111D]"
-        :class="outgoing
-          ? 'rounded-bl-[25px] rounded-tl-[25px] rounded-tr-[25px] bg-[#FCFCFD] shadow-[0_0_9px_rgba(88,85,249,0.1)] backdrop-blur-[5px] dark:bg-[#1E2022] dark:text-[#dbd8d3]'
-          : 'rounded-br-[25px] rounded-bl-[25px] rounded-tr-[25px] bg-[#07F468]'"
+        class="w-max max-w-[400px] min-w-[80px] p-3 text-base leading-normal tracking-[0.04px]"
+        :class="bubbleClass"
       >
         {{ text }}
       </div>
@@ -85,7 +90,12 @@ const props = defineProps({
   /** One or more bubble strings in the same group */
   texts: {
     type: Array,
-    required: true,
+    default: () => [],
+  },
+  /** Optional attached image URL (composer send / Figma 14:185402) */
+  image: {
+    type: String,
+    default: '',
   },
   name: {
     type: String,
@@ -107,8 +117,27 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  /** default | alert (#FF4405) | moderator (#FF0066) — Figma 14:180330 */
+  tone: {
+    type: String,
+    default: 'default',
+    validator: (value) => ['default', 'alert', 'moderator'].includes(value),
+  },
 });
 
 const subscriberFallback = useAssetUrl('plan.icon.logoBg').url;
 const outgoing = computed(() => props.side === 'outgoing');
+
+const bubbleClass = computed(() => {
+  if (props.tone === 'alert') {
+    return 'rounded-br-[25px] rounded-bl-[25px] rounded-tr-[25px] bg-[#FF4405] text-white';
+  }
+  if (props.tone === 'moderator') {
+    return 'rounded-br-[25px] rounded-bl-[25px] rounded-tr-[25px] bg-[#FF0066] text-white';
+  }
+  if (outgoing.value) {
+    return 'rounded-bl-[25px] rounded-tl-[25px] rounded-tr-[25px] bg-[#FCFCFD] text-[#0C111D] shadow-[0_0_9px_rgba(88,85,249,0.1)] backdrop-blur-[5px] dark:bg-[#1E2022] dark:text-[#dbd8d3]';
+  }
+  return 'rounded-br-[25px] rounded-bl-[25px] rounded-tr-[25px] bg-[#07F468] text-[#0C111D]';
+});
 </script>

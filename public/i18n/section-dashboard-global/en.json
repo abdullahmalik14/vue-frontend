@@ -4914,7 +4914,26 @@
       "p639": "Discard change",
       "p640": "Your change will not be save.",
       "p641": "Discard",
-      "p642": "Delete Clip"
+      "p642": "Delete Clip",
+      "p643": "Your custom clip from {'@'}creator is available now!",
+      "p644": "Dispute Chat",
+      "p645": "You have filed a complaint on order #{orderId}. We encourage fan and creator to communicate to come to a solution through this chat. If a solution has not been reached, please escalate this case to us.",
+      "p646": "{'@'}{name} has filed a complaint on order #{orderId}. We encourage fan and creator to communicate to come to a solution through this chat. If a solution has not been reached, please escalate this case to us.",
+      "p647": "I asked for orange peels but I got tangerine peels instead!",
+      "p648": "I have no idea what you are talking about, bye!",
+      "p649": "WTF!",
+      "p650": "You have escalated this order to Fansocial support.",
+      "p651": "Fansocial Moderator",
+      "p652": "{'@'}{name} has Escalate this dispute to us.",
+      "p653": "CHAT HISTORY",
+      "p654": "Custom clip",
+      "p655": "Mangoscustomclip.mp4 (32MB)",
+      "p656": "The status of this custom order has changed from ‘Pending Upload’ to ‘Complete’. Your chat for this order is now closed.",
+      "p657": "This chatroom is now closed because you have marked this dispute as ‘resolved’.",
+      "p658": "I must have got it mix up with a different order. I will send you in a week with 5% refund",
+      "p659": "Got my peels today, thank you Jenny!",
+      "p660": "Last week, 28 Sep 2024",
+      "p661": "{'@'}Mangoes has started a dispute for custom request order #123456."
     }
   }
 }

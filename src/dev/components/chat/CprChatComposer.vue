@@ -56,26 +56,31 @@
         v-if="attachment"
         class="flex h-[137px] w-full items-center pl-[50px]"
       >
-        <div class="relative h-[137px] w-[261px] max-w-full overflow-hidden shadow-[0_0_10px_-34px_rgba(0,0,0,0.1)]">
-          <img :src="attachment" alt="" class="size-full object-cover" />
-          <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-50% to-black/70" />
-          <button data-action="expand"
+        <!-- Figma 14:185402 — 261×137 preview; maximize is 30px asset at bottom-right -->
+        <div class="relative h-[137px] w-[261px] max-w-full shadow-[0_0_10px_-34px_rgba(0,0,0,0.1)]">
+          <div class="absolute inset-0 overflow-hidden">
+            <img :src="attachment" alt="" class="size-full object-cover" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-50% to-black/70" />
+          </div>
+          <button
+            data-action="expand"
             type="button"
-            class="absolute bottom-2 right-2 size-4 border-0 bg-transparent p-0"
+            class="absolute bottom-2 right-2 z-[1] size-[30px] border-0 bg-transparent p-0"
             :aria-label="t('customRequest.composer.expand')"
-            @click="emit('expand')"
+            @click.stop="emit('expand')"
           >
             <img
               :src="maximizeIcon || iconSrc.maximize"
               alt=""
-              class="pointer-events-none absolute inset-[-43.75%] max-w-none"
+              class="pointer-events-none size-[30px] max-w-none object-contain"
             />
           </button>
-          <button data-action="remove-attachment"
+          <button
+            data-action="remove-attachment"
             type="button"
-            class="absolute right-0 top-0 flex size-6 items-center justify-center border-0 bg-[#FF4848] p-1"
+            class="absolute right-0 top-0 z-[1] flex size-6 items-center justify-center border-0 bg-[#FF4848] p-1"
             :aria-label="t('customRequest.composer.remove')"
-            @click="emit('remove-attachment')"
+            @click.stop="emit('remove-attachment')"
           >
             <img :src="trashIcon || iconSrc.trash" alt="" class="size-5 object-contain" />
           </button>

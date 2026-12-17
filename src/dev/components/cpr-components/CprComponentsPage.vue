@@ -981,11 +981,36 @@
         </template>
       </NotificationCard>
 
-      <!-- Kinks approved toast (Figma 14:181738) -->
+      <!-- Clips approved — model toast (Figma 14:189952) -->
       <NotificationCard
         theme="cprOrderAlert"
         variant="success-teal"
         :title="t('customRequest.copy.p220')"
+        :icon="icons.faceHappy"
+        :badge-icon="icons.infoSquare"
+        :closable="true"
+      >
+        <template #actions>
+          <div class="flex w-full items-end justify-between pt-2">
+            <span class="text-xs text-[#667085]">{{ t('customRequest.copy.p349') }}</span>
+            <DashboardPrimaryButton
+              theme="cprToastLinkSuccess"
+              :text="t('customRequest.copy.p095')"
+              :wrapper-overrides="toastBtnWrappers"
+            >
+            <template #rightIcon>
+              <svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.66667 11.3333L11.3333 4.66667M11.3333 11.3333V4.66667H4.66667" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </template>
+            </DashboardPrimaryButton>
+          </div>
+        </template>
+      </NotificationCard>
+
+      <!-- Clips available — fan toast (Figma 14:190041) -->
+      <NotificationCard
+        theme="cprOrderAlert"
+        variant="success-teal"
+        :title="t('customRequest.copy.p643')"
         :icon="icons.faceHappy"
         :badge-icon="icons.infoSquare"
         :closable="true"
