@@ -4246,13 +4246,19 @@
       "header": {
         "setting": "Cài đặt Custom Request",
         "blockedUsers": "Người dùng bị chặn",
-        "search": "Tìm kiếm..."
+        "search": "Tìm kiếm...",
+        "filter": "Bộ lọc"
       },
       "filter": {
         "label": "Loại đơn",
         "all": "Tất cả đơn",
         "kinks": "Kinks",
-        "clips": "Clips"
+        "clips": "Clips",
+        "orderBy": "THEO TRẠNG THÁI",
+        "sortBy": "SẮP XẾP",
+        "reset": "Đặt lại bộ lọc",
+        "apply": "ÁP DỤNG",
+        "back": "Quay lại"
       },
       "blockFrom": "Chặn {handle} khỏi:",
       "cancelConfirm": "Bạn có chắc muốn hủy đơn này?",

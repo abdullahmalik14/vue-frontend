@@ -1,5 +1,9 @@
 <template>
-  <div data-component="cpr-order-status-tabs" class="cpr-order-status-tabs flex h-10 items-center">
+  <div
+    data-component="cpr-order-status-tabs"
+    class="cpr-order-status-tabs flex h-10 items-center"
+    :class="{ 'cpr-order-status-tabs--compact': compact }"
+  >
     <DashboardTabs
       :model-value="modelValue"
       :tabs="resolvedTabs"
@@ -26,6 +30,10 @@ const props = defineProps({
   tabs: {
     type: Array,
     default: null,
+  },
+  compact: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -84,5 +92,22 @@ const resolvedTabs = computed(() => props.tabs ?? defaultTabs);
 
 .cpr-order-status-tabs :deep(> div > div:first-child > div.bg-white > span:last-child) {
   color: #667085;
+}
+
+/* Below 768 the filter row is narrow; keep every status tab reachable. */
+.cpr-order-status-tabs--compact {
+  overflow-x: auto;
+}
+
+.cpr-order-status-tabs--compact :deep(> div > div:first-child) {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
+}
+
+.cpr-order-status-tabs--compact :deep(> div > div:first-child > div) {
+  flex: 0 0 auto;
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 </style>

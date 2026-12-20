@@ -126,7 +126,7 @@
               <!-- Inline: title + CTA on one row (Figma 14:179768) -->
               <div
                 v-if="isInlineBody"
-                class="flex w-full min-w-0 items-center justify-between gap-4"
+                class="flex w-full min-w-0 items-center justify-between gap-4 max-md:flex-col max-md:items-stretch max-md:gap-2"
               >
                 <span
                   v-if="title"
@@ -134,7 +134,9 @@
                   :class="resolvedTitleClass"
                 >{{ title }}</span>
                 <slot name="title" />
-                <slot name="actions" />
+                <div class="max-md:flex max-md:w-full max-md:justify-end">
+                  <slot name="actions" />
+                </div>
               </div>
               <template v-else>
                 <div v-if="title || $slots.title" class="flex flex-col gap-2" :class="hasDescription ? '' : ''">

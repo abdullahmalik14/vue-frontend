@@ -2,7 +2,7 @@
   <!-- CPR clips upload — steps via stateEngine (never useMediaUploaderStore) -->
   <div
     data-component="cpr-upload-clip-popup"
-    class="relative flex w-full flex-col"
+    class="relative flex min-h-0 w-full flex-1 flex-col"
   >
     <div class="flex w-full shrink-0 flex-col px-4 py-4">
       <button
@@ -36,7 +36,7 @@
       </template>
     </NotificationCard>
 
-    <div class="flex w-full flex-col gap-4 p-4">
+    <div class="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto p-4">
       <template v-if="isIdle">
         <ThumbnailUploader
           :title="t('mediaUploader.thumbnailUploader.title')"
@@ -57,11 +57,15 @@
       </template>
 
       <template v-else-if="isUploading || isProcessing">
-        <MediaUploadProgressState
-          :progress="engine.state.progress"
-          :phase="isProcessing ? 'processing' : 'uploading'"
-          @cancel="cancelUpload"
-        />
+        <!-- Below 768 the shared progress box collapses; keep the desktop 450px area so Cancel stays bottom-right. Below 375 the box is h-48. -->
+        <div class="h-[450px] w-full max-[374px]:h-48">
+          <MediaUploadProgressState
+            class="h-full min-h-full"
+            :progress="engine.state.progress"
+            :phase="isProcessing ? 'processing' : 'uploading'"
+            @cancel="cancelUpload"
+          />
+        </div>
       </template>
 
       <template v-else-if="isThumbnail">
@@ -77,6 +81,7 @@
           :tabs="thumbnailTabs"
           :model-value="thumbnailTab"
           :tabs-aria-label="t('mediaUploader.preview.thumbnailSettings')"
+          reverse-chevron
           @update:model-value="onThumbnailTab"
         />
 
@@ -176,60 +181,99 @@
           </div>
         </div>
 
-        <div class="flex w-full items-center justify-end gap-4 pt-2">
-          <button
-            type="button"
-            class="border-0 bg-transparent p-0 text-base font-medium uppercase leading-6 tracking-wide text-black dark:text-[#e8e6e3]"
-            @click="openDiscardConfirm"
-          >
-            {{ t('customRequest.copy.p115') }}
-          </button>
-          <DashboardPrimaryButton
-            theme="cprEditDetail"
-            :text="t('customRequest.copy.p029')"
-            :left-icon="checkIconUrl"
-            :wrapper-overrides="btnWrappers"
-            @click="onSubmit"
-          />
-        </div>
       </template>
     </div>
 
-    <!-- Discard confirm (Figma 14:191153) — fixed screen center -->
+    <div
+      v-if="isThumbnail"
+      class="mt-auto flex w-full shrink-0 items-center justify-end gap-4 "
+    >
+      <button
+        type="button"
+        class="border-0 bg-transparent p-0 text-base font-medium uppercase leading-6 tracking-wide text-black dark:text-[#e8e6e3]"
+        @click="openDiscardConfirm"
+      >
+        {{ t('customRequest.copy.p115') }}
+      </button>
+      <DashboardPrimaryButton
+        theme="cprEditDetail"
+        :text="t('customRequest.copy.p029')"
+        :left-icon="checkIconUrl"
+        :wrapper-overrides="btnWrappers"
+        @click="onSubmit"
+      />
+    </div>
+
+    <!-- Discard confirm (Figma 14:191153). Below 768 it rises from the bottom; desktop stays centered in the order popup. -->
     <Teleport to="body">
       <div
         v-if="showDiscardConfirm"
-        class="fixed inset-0 z-[23000] flex items-center justify-center bg-black/5 backdrop-blur-[7.5px] p-4"
-        @click.self="showDiscardConfirm = false"
+        class="fixed inset-0 z-[22999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
+        aria-hidden="true"
+        @click="closeDiscardConfirm"
+      />
+    </Teleport>
+    <BasePopup
+      v-if="isCompact"
+      :model-value="showDiscardConfirm"
+      :popup-config="discardPopupConfig"
+      @update:model-value="onDiscardPopupToggle"
+    >
+      <div class="flex w-full flex-col gap-6 rounded-b-none rounded-t-[10px] bg-white/90 p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90">
+        <div class="flex flex-col gap-2">
+          <p class="text-base font-semibold leading-6 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p639') }}
+          </p>
+          <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p640') }}
+          </p>
+        </div>
+        <div class="flex w-full justify-between md:justify-end md:flex-end gap-2">
+          <DashboardPrimaryButton
+            theme="cprWaitPopupCancel"
+            :text="t('customRequest.copy.p115')"
+            custom-class="!w-full !min-w-0 !max-w-none"
+            :wrapper-overrides="btnWrappers"
+            @click="closeDiscardConfirm"
+          />
+          <DashboardPrimaryButton
+            theme="cprWaitPopupConfirm"
+            :text="t('customRequest.copy.p641')"
+            custom-class="!w-full !min-w-0 !max-w-none"
+            :wrapper-overrides="btnWrappers"
+            @click="onDiscardConfirm"
+          />
+        </div>
+      </div>
+    </BasePopup>
+    <Teleport to="body">
+      <div
+        v-if="showDiscardConfirm && !isCompact"
+        class="fixed z-[23000] flex w-[416px] max-w-[calc(100%-32px)] flex-col gap-6 rounded-[5px] bg-white/90 p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90"
+        :style="desktopDiscardStyle"
+        @click.stop
       >
-        <div
-          class="flex w-full max-w-[416px] flex-col gap-6 rounded-[5px] bg-white/90 p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90"
-          @click.stop
-        >
-          <div class="flex flex-col gap-2">
-            <p class="text-base font-semibold leading-6 text-[#344054] dark:text-[#bdb8af]">
-              {{ t('customRequest.copy.p639') }}
-            </p>
-            <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
-              {{ t('customRequest.copy.p640') }}
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="inline-flex h-10 min-w-[100px] items-center justify-center border-0 bg-transparent px-[9px] py-2 text-base font-medium leading-6 text-[#FF4405]"
-              @click="showDiscardConfirm = false"
-            >
-              {{ t('customRequest.copy.p115') }}
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-10 min-w-[100px] items-center justify-center border-0 bg-[#FF4405] px-[9px] py-2 text-base font-medium leading-6 text-white"
-              @click="onDiscardConfirm"
-            >
-              {{ t('customRequest.copy.p641') }}
-            </button>
-          </div>
+        <div class="flex flex-col gap-2">
+          <p class="text-base font-semibold leading-6 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p639') }}
+          </p>
+          <p class="text-base font-normal leading-6 text-[#344054] dark:text-[#bdb8af]">
+            {{ t('customRequest.copy.p640') }}
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <DashboardPrimaryButton
+            theme="cprWaitPopupCancel"
+            :text="t('customRequest.copy.p115')"
+            :wrapper-overrides="btnWrappers"
+            @click="closeDiscardConfirm"
+          />
+          <DashboardPrimaryButton
+            theme="cprWaitPopupConfirm"
+            :text="t('customRequest.copy.p641')"
+            :wrapper-overrides="btnWrappers"
+            @click="onDiscardConfirm"
+          />
         </div>
       </div>
     </Teleport>
@@ -238,11 +282,11 @@
     <Teleport to="body">
       <div
         v-if="showViewSource"
-        class="fixed inset-0 z-[23000] flex items-center justify-center bg-black/75 p-4"
+        class="fixed inset-0 z-[23000] flex items-center justify-center bg-black/75 max-md:p-0 md:p-4"
         @click.self="closeViewSource"
       >
         <div
-          class="relative flex h-[min(688px,85vh)] w-full max-w-[1089px] overflow-hidden rounded-sm shadow-[0px_0px_10px_0px_rgba(0,0,0,0.5)]"
+          class="relative flex h-full w-full overflow-hidden shadow-[0px_0px_10px_0px_rgba(0,0,0,0.5)] md:h-[min(688px,85vh)] md:max-w-[1089px] md:rounded-sm"
         >
           <img
             v-if="viewerPoster"
@@ -253,15 +297,23 @@
           <div class="absolute inset-0 bg-black/40" />
 
           <div class="relative z-[1] flex size-full flex-col">
-            <div class="flex items-start justify-between gap-4 p-8">
+            <div class="flex items-start justify-between gap-4 p-4 md:p-8">
               <div class="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  class="inline-flex size-8 shrink-0 items-center justify-center border-0 bg-transparent p-0 md:hidden"
+                  :aria-label="t('customRequest.copy.p004')"
+                  @click="closeViewSource"
+                >
+                  <img :src="icons.back" alt="" class="size-6 brightness-0 invert" />
+                </button>
                 <img :src="icons.film" alt="" class="size-8 shrink-0 brightness-0 invert" />
                 <p class="truncate text-2xl font-medium leading-8 text-[#FCFCFD]">
                   {{ viewerTitle }}
                 </p>
               </div>
               <DashboardPrimaryButton
-                theme="cprEscalateSupport"
+                theme="cprDeleteClip"
                 :text="t('customRequest.copy.p642')"
                 :left-icon="icons.trash"
                 :wrapper-overrides="btnWrappers"
@@ -284,8 +336,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import breakpoints from '@/composables/breakpoints.js';
+import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import Heading from '@/components/ui/typography/Heading.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 import NotificationCard from '@/components/ui/card/dashboard/NotificationCard.vue';
@@ -303,19 +357,20 @@ import {
   createCprUploadClipEngine,
 } from '@/dev/utils/customRequest/customRequestOrder.flow.js';
 import { fileToDataUrl, isBlobUrl, revokeIfBlobUrl } from '@/utils/fileToDataUrl.js';
+import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createDashboardSidebarSlideInConfig.js';
 
 const props = defineProps({
   modelValue: { type: Boolean, default: true },
 });
 
-const emit = defineEmits(['back', 'cancel', 'submitted']);
+const emit = defineEmits(['back', 'cancel', 'submitted', 'close-order']);
 
 const { t } = useI18n();
 const { assets } = useMediaUploaderAssets();
 const icons = useCprSrcMap({
   back: 'chevron-left.svg',
   film: 'film-02.svg',
-  trash: 'chat-trash-03.svg',
+  trash: 'delete-clip.png',
 });
 const { url: deleteIconUrl } = useAssetUrl('mediaUploader.deleteIcon');
 const { url: successTickUrl } = useAssetUrl('mediaUploader.icon.gallerySuccessTick');
@@ -328,12 +383,52 @@ const engine = createCprUploadClipEngine();
 const mediaFile = ref(null);
 const showDiscardConfirm = ref(false);
 const showViewSource = ref(false);
+const discardClosesOrder = ref(false);
+const isCompact = computed(() => breakpoints.state.mobile);
+const desktopDiscardStyle = ref({
+  left: '50%',
+  top: '50%',
+  transform: 'translate(-50%, -50%)',
+});
+const discardPopupConfig = createDashboardSidebarSlideInConfig({
+  from: 'bottom',
+  offset: '0px',
+  width: '100%',
+  height: 'auto',
+  maxHeight: '100%',
+  shouldShowOverlay: false,
+  shouldCloseOnOutsideClick: false,
+  shouldCloseOnEscape: true,
+  shouldLockBodyScroll: true,
+  scrollable: false,
+  speed: '300ms',
+  closeSpeed: '300ms',
+  forceZIndex: 23000,
+});
+
+function placeDesktopDiscard() {
+  const detail = document.querySelector('[data-component="cpr-order-detail-popup"]');
+  const rect = detail?.getBoundingClientRect();
+  if (!rect?.width || !rect?.height) {
+    desktopDiscardStyle.value = {
+      left: '50%',
+      top: '50%',
+      transform: 'translate(-50%, -50%)',
+    };
+    return;
+  }
+  desktopDiscardStyle.value = {
+    left: `${Math.round(rect.left + rect.width / 2)}px`,
+    top: `${Math.round(rect.top + rect.height / 2)}px`,
+    transform: 'translate(-50%, -50%)',
+  };
+}
 
 const videoAccept =
   'video/mp4,video/avi,video/quicktime,video/x-matroska,video/x-ms-wmv,video/webm,video/ogg';
 
 const dropzoneClass =
-  'cursor-pointer border-2 border-transparent bg-black/5 rounded-xl p-2 h-[450px] flex flex-col items-center justify-center hover:border-dark-text hover:bg-black/10 group relative dark:hover:border-border-input-dark';
+  'cursor-pointer border-2 border-transparent bg-black/5 rounded-xl p-2 h-[450px] max-[374px]:h-48 flex flex-col items-center justify-center hover:border-dark-text hover:bg-black/10 group relative dark:hover:border-border-input-dark';
 
 const btnWrappers = [
   { target: 'wrapper1', addClass: '!contents' },
@@ -482,13 +577,43 @@ async function onDeleteClipFromViewer() {
 }
 
 function openDiscardConfirm() {
+  discardClosesOrder.value = false;
   showDiscardConfirm.value = true;
 }
 
-async function onDiscardConfirm() {
+function closeDiscardConfirm() {
   showDiscardConfirm.value = false;
-  await resetToIdleFromThumbnail();
+  discardClosesOrder.value = false;
 }
+
+function onDiscardEscape(event) {
+  if (event.key !== 'Escape' || !showDiscardConfirm.value) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeDiscardConfirm();
+}
+
+function onDiscardPopupToggle(open) {
+  if (!open) closeDiscardConfirm();
+}
+
+/** Header close after upload: ask before leaving the thumbnail step. */
+function promptDiscardIfNeeded() {
+  if (!isThumbnail.value) return false;
+  discardClosesOrder.value = true;
+  showDiscardConfirm.value = true;
+  return true;
+}
+
+async function onDiscardConfirm() {
+  const closeOrder = discardClosesOrder.value;
+  showDiscardConfirm.value = false;
+  discardClosesOrder.value = false;
+  await resetToIdleFromThumbnail();
+  if (closeOrder) emit('close-order');
+}
+
+defineExpose({ promptDiscardIfNeeded });
 
 async function resetToIdleFromThumbnail() {
   stopProgress();
@@ -551,11 +676,8 @@ async function goToThumbnail() {
 }
 
 function openSuccessToast() {
-  engine.setState('showSuccessToast', true);
   clearToastTimer();
-  toastTimer = setTimeout(() => {
-    engine.setState('showSuccessToast', false);
-  }, 4000);
+  engine.setState('showSuccessToast', true);
 }
 
 async function cancelUpload() {
@@ -618,11 +740,27 @@ watch(
   },
 );
 
+watch(showDiscardConfirm, async (open) => {
+  if (!open || isCompact.value) return;
+  await nextTick();
+  placeDesktopDiscard();
+});
+
+watch(isCompact, async (compact) => {
+  if (!showDiscardConfirm.value || compact) return;
+  await nextTick();
+  placeDesktopDiscard();
+});
+
 onMounted(() => {
   engine.initialize({ fromUrl: false });
+  window.addEventListener('resize', placeDesktopDiscard);
+  window.addEventListener('keydown', onDiscardEscape, true);
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', placeDesktopDiscard);
+  window.removeEventListener('keydown', onDiscardEscape, true);
   resetAll();
 });
 </script>

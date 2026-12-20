@@ -17,6 +17,7 @@
   >
   <div data-component="block-user-from-popup"
     class="flex w-full flex-col gap-6 rounded-[5px] bg-[rgba(255,255,255,0.9)] p-4 backdrop-blur-[50px] dark:bg-[#181a1b]/90"
+    :class="isCompact ? 'rounded-b-none rounded-t-[10px]' : ''"
   >
     <div class="flex w-full items-start justify-between gap-2">
       <p
@@ -105,14 +106,17 @@
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n';
 import { computed, reactive } from 'vue';
+import { useI18n } from 'vue-i18n';
+import breakpoints from '@/composables/breakpoints.js';
+import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createDashboardSidebarSlideInConfig.js';
 import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import { useCprSrcMap } from './cprAssets.js';
 import CheckboxGroup from '@/components/forms/checkboxes/CheckboxGroup.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 
 const { t } = useI18n();
+const isCompact = computed(() => breakpoints.state.mobile);
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -130,22 +134,43 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'close', 'save']);
 
-const popupConfig = {
-  actionType: 'popup',
-  position: 'center',
-  customEffect: 'instant',
-  speed: '0ms',
-  closeSpeed: '0ms',
-  closeEffect: 'instant',
-  shouldShowOverlay: false,
-  forceZIndex: 22000,
-  shouldCloseOnOutsideClick: false,
-  shouldCloseOnEscape: true,
-  shouldLockBodyScroll: true,
-  scrollable: false,
-  width: { '<640': '100%', default: '512px' },
-  height: { default: 'auto' },
-};
+const popupConfig = computed(() => {
+  // Below 768: block sheet rises from the bottom at full width.
+  if (isCompact.value) {
+    return createDashboardSidebarSlideInConfig({
+      from: 'bottom',
+      offset: '0px',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '100%',
+      shouldShowOverlay: false,
+      shouldCloseOnOutsideClick: false,
+      shouldCloseOnEscape: true,
+      shouldLockBodyScroll: true,
+      scrollable: true,
+      speed: '300ms',
+      closeSpeed: '300ms',
+      forceZIndex: 22000,
+    });
+  }
+
+  return {
+    actionType: 'popup',
+    position: 'center',
+    customEffect: 'instant',
+    speed: '0ms',
+    closeSpeed: '0ms',
+    closeEffect: 'instant',
+    shouldShowOverlay: false,
+    forceZIndex: 22000,
+    shouldCloseOnOutsideClick: false,
+    shouldCloseOnEscape: true,
+    shouldLockBodyScroll: true,
+    scrollable: false,
+    width: '512px',
+    height: { default: 'auto' },
+  };
+});
 
 function onClose() {
   emit('close');

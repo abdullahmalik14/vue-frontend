@@ -16,7 +16,7 @@
         :data-radio-theme="theme || 'dashboard'"
         :class="[resolvedLabelClass, radioLabelClass].filter(Boolean)"
       >
-        {{ label }}
+        <slot>{{ label }}</slot>
       </label>
     </div>
   </div>
@@ -64,6 +64,13 @@ const radioThemes = {
     wrapper2Class: "flex items-start gap-2",
     labelClass:
       "radio-label relative block cursor-pointer pl-9 text-base font-medium leading-6 text-[#0C111D] dark:text-[#e8e6e3]",
+  },
+  /** CPR mobile filter drawer — label left, pink radio on the right (Figma 14:164776) */
+  cprFilter: {
+    wrapper1Class: "w-full",
+    wrapper2Class: "flex w-full items-center",
+    labelClass:
+      "radio-label relative flex w-full cursor-pointer items-center pr-8 text-sm font-medium leading-5 text-[#344054] dark:text-[#dbd8d3]",
   },
 };
 
@@ -216,5 +223,23 @@ const resolvedAttrs = computed(() =>
   width: 0.75rem;
   height: 0.75rem;
   background-color: #07f468;
+}
+
+/* cprFilter — empty ring, solid pink when selected, pinned to the row end */
+.radio-label[data-radio-theme="cprFilter"]::before {
+  left: auto;
+  right: 0;
+  width: 1rem;
+  height: 1rem;
+  border-color: #fff;
+  background-color: #fff;
+}
+.peer:checked + .radio-label[data-radio-theme="cprFilter"]::before {
+  border-color: #fff;
+  background-color: #ff0066;
+}
+.radio-label[data-radio-theme="cprFilter"]::after,
+.peer:checked + .radio-label[data-radio-theme="cprFilter"]::after {
+  display: none;
 }
 </style>

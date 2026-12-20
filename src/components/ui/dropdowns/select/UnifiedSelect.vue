@@ -197,12 +197,20 @@
       :required="required"
     />
 
-    <!-- Dropdown Panel -->
+    <!-- Dropdown Panel. Decline reasons rise from the bottom below 768px. -->
+    <Teleport to="body" :disabled="!useDeclineSheet">
     <div
       v-if="panelOpen"
-      :class="dropdownClasses"
-      @click.stop
+      :class="useDeclineSheet ? 'fixed inset-0 z-[23100] bg-black/20' : dropdownClasses"
+      @click="onDropdownShellClick"
     >
+      <div
+        ref="sheetPanelRef"
+        :class="useDeclineSheet
+          ? 'cpr-decline-sheet absolute inset-x-0 bottom-0 w-full bg-white py-2 shadow-[0_-2px_8px_rgba(0,0,0,0.12)] dark:bg-[#181a1b]'
+          : 'contents'"
+        @click.stop
+      >
       <!-- Search Input (only if searchable) -->
       <div v-if="searchable" :class="searchContainerClasses">
         <div class="relative">
@@ -524,6 +532,7 @@
             <div
               v-else-if="variant === 'cprDecline'"
               class="w-full px-2.5 py-2"
+              :class="useDeclineSheet ? 'py-2.5 text-center' : ''"
             >
               <span
                 :class="isSelected(option)
@@ -595,12 +604,15 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import breakpoints from '@/composables/breakpoints.js'
 
 const props = defineProps({
   modelValue: {
@@ -702,6 +714,8 @@ const searchQuery = ref('')
 const selectButton = ref(null)
 const searchInput = ref(null)
 const dropdownRef = ref(null)
+const sheetPanelRef = ref(null)
+const useDeclineSheet = computed(() => props.variant === 'cprDecline' && breakpoints.state.mobile)
 const openActionDropdown = ref(null)
 const hiddenInput = ref(null)
 
@@ -917,7 +931,7 @@ const listItemClasses = (option) => {
   const classes = ['cursor-pointer select-none relative transition-colors duration-150']
 
   if (props.variant === 'cprDecline') {
-    classes.push('flex w-full items-center py-px')
+    classes.push(useDeclineSheet.value ? 'flex w-full items-center justify-center py-px' : 'flex w-full items-center py-px')
     if (isSelected(option)) {
       classes.push('bg-[#EAECF0] dark:bg-[#2a2d30]')
     } else {
@@ -1229,8 +1243,17 @@ const removeLastSelectedItem = () => {
 }
 
 // Click outside handler
+const onDropdownShellClick = (event) => {
+  if (!useDeclineSheet.value) {
+    event.stopPropagation()
+    return
+  }
+  if (event.target === event.currentTarget) closeDropdown()
+}
+
 const handleClickOutside = (event) => {
   if (props.forceOpen) return
+  if (sheetPanelRef.value && sheetPanelRef.value.contains(event.target)) return
   if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
     closeDropdown()
   }
@@ -1315,5 +1338,14 @@ onUnmounted(() => {
 /* Custom width for 70px */
 .w-18 {
   width: 4.5rem; /* 72px ≈ 70px */
+}
+
+.cpr-decline-sheet {
+  animation: cpr-decline-sheet-up 300ms ease-out;
+}
+
+@keyframes cpr-decline-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 </style>

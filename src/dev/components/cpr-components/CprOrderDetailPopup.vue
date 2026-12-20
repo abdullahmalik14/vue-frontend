@@ -4,7 +4,7 @@
       v-if="modelValue"
       class="fixed inset-0 z-[20999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
       aria-hidden="true"
-      @click="emit('update:modelValue', false)"
+      @click="closeOrderDetail"
     />
   </Teleport>
 
@@ -17,7 +17,7 @@
       ref="cardRef"
       data-component="cpr-order-detail-popup"
       class="flex w-full flex-col bg-gray-50/70 shadow-[0px_0px_10px_0px_rgba(0,0,0,0.25)] dark:bg-[#0C111D]"
-      :class="isChat ? 'h-full min-h-full' : 'min-h-full'"
+      :class="isChat || isUploadClip || showMobileStartFooter ? 'h-full min-h-full' : 'min-h-full'"
     >
       <header class="flex shrink-0 items-stretch">
         <div
@@ -39,10 +39,9 @@
           <button
             type="button"
             data-popup-close
-            data-slideIn-close
             class="inline-flex size-6 shrink-0 items-center justify-center border-0 bg-transparent p-0"
             :aria-label="t('customRequest.copy.p004')"
-            @click="emit('update:modelValue', false)"
+            @click="closeOrderDetail"
           >
             <img :src="icons.close" alt="" class="size-6" />
           </button>
@@ -51,9 +50,11 @@
 
       <template v-if="isUploadClip">
         <CprUploadClipPopup
+          ref="uploadClipRef"
           :model-value="modelValue"
           @back="backToOrder"
           @submitted="onClipUploaded"
+          @close-order="emit('update:modelValue', false)"
         />
       </template>
 
@@ -306,7 +307,7 @@
       </template>
 
       <template v-else>
-      <div class="flex w-full flex-col">
+      <div class="flex w-full flex-col" :class="showMobileStartFooter ? 'min-h-0 flex-1 overflow-y-auto' : ''">
       <NotificationCard
         v-if="delayAlert"
         theme="cprOrderAlert"
@@ -493,7 +494,7 @@
         :items="pricingItems"
         :adjustment="pricingAdjustment"
         :total="pricingTotal"
-        :show-confirm-button="Boolean(detailView?.showConfirm || detailView?.showEditRequirements || detailView?.showPayNow)"
+        :show-confirm-button="Boolean((detailView?.showConfirm && !showMobileStartFooter) || detailView?.showEditRequirements || detailView?.showPayNow)"
         :confirm-button-text="detailView?.showEditRequirements
           ? t('customRequest.copy.p631')
           : detailView?.showPayNow
@@ -508,7 +509,7 @@
       />
 
       <div
-        v-if="detailView?.showModelActions || detailView?.showBlock"
+        v-if="(detailView?.showModelActions || detailView?.showBlock) && !showMobileStartFooter"
         class="flex flex-wrap items-center gap-4 px-4 py-6"
       >
         <DashboardPrimaryButton
@@ -527,6 +528,30 @@
           @click="emit('block')"
         />
       </div>
+      </div>
+      <div
+        v-if="showMobileStartFooter"
+        class=" bottom-0 z-10 mt-auto flex w-full shrink-0 items-end justify-end gap-2 "
+      >
+        <DashboardPrimaryButton
+          theme="cprRequestDecline"
+          :text="t('customRequest.copy.p131')"
+          :left-icon="icons.decline"
+          custom-class="shrink-0 whitespace-nowrap"
+          :wrapper-overrides="btnWrappers"
+          @click="openDeclineForm"
+        />
+        <div class="w-max shrink-0 pointer-events-none filter drop-shadow-[3px_3px_0px_#000000] has-[button:hover]:drop-shadow-[3px_3px_0px_#07F468]">
+          <DashboardPrimaryButton
+            data-action="confirm"
+            theme="cprPopupCreateOrder"
+            :text="t('customRequest.copy.p076')"
+            :left-icon="icons.check"
+            custom-class="!w-max shrink-0 whitespace-nowrap"
+            :wrapper-overrides="btnWrappers"
+            @click="onPricingConfirm"
+          />
+        </div>
       </div>
       </template>
     </article>
@@ -547,6 +572,8 @@
   >
     <DeclineOrderPopup
       :key="declineFormKey"
+      class="max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[10px]"
+      :party-handle="row?.partyHandle || ''"
       @close="showDeclineOrder = false"
       @decline="onDeclineOrder"
     />
@@ -565,7 +592,10 @@
     :popup-config="declinedResultPopupConfig"
     @update:model-value="showDeclinedResult = $event"
   >
-    <OrderDeclinedPopup @close="showDeclinedResult = false" />
+    <OrderDeclinedPopup
+      class="max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[10px]"
+      @close="showDeclinedResult = false"
+    />
   </BasePopup>
 
   <Teleport to="body">
@@ -582,6 +612,7 @@
     @update:model-value="showWaitConfirm = $event"
   >
     <WaitForModelPopup
+      class="max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[10px]"
       @cancel="showWaitConfirm = false"
       @confirm="onConfirmWait"
     />
@@ -600,7 +631,10 @@
     :popup-config="refundSentPopupConfig"
     @update:model-value="onRefundSentVisibility"
   >
-    <RefundRequestPopup @close="closeRefundSent" />
+    <RefundRequestPopup
+      class="max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[10px]"
+      @close="closeRefundSent"
+    />
   </BasePopup>
 
   <Teleport to="body">
@@ -617,6 +651,7 @@
     @update:model-value="showFileComplaint = $event"
   >
     <FileComplaintPopup
+      class="max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[10px]"
       @back="showFileComplaint = false"
       @start-chat="onStartDisputeChat"
     />
@@ -632,7 +667,7 @@
   </Teleport>
   <BasePopup
     :model-value="showMarkResolved"
-    :popup-config="fileComplaintPopupConfig"
+    :popup-config="markResolvedPopupConfig"
     @update:model-value="showMarkResolved = $event"
   >
     <CprMarkOrderResolvedPopup
@@ -645,6 +680,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import breakpoints from '@/composables/breakpoints.js';
 import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 import CprOrderStatusBanner from '@/dev/components/cpr-components/CprOrderStatusBanner.vue';
@@ -705,6 +741,12 @@ const showMarkResolved = ref(false);
 /** Local latch — hides Start Dispute even if row sync lags after resolve */
 const disputeResolvedLocal = ref(false);
 const cardRef = ref(null);
+const uploadClipRef = ref(null);
+
+function closeOrderDetail() {
+  if (isUploadClip.value && uploadClipRef.value?.promptDiscardIfNeeded()) return;
+  emit('update:modelValue', false);
+}
 
 watch(
   () => [props.row?.id, props.row?.disputeResolved],
@@ -1178,27 +1220,41 @@ const nestedPopupShell = {
   maxHeight: { default: '90vh' },
 };
 
-const declinePopupConfig = {
-  ...nestedPopupShell,
-  width: { '<768': '100%', default: '547px' },
-};
+const declinePopupConfig = computed(() => compactBottomSheetConfig('547px', { scrollable: true }));
 
-const declinedResultPopupConfig = {
-  ...nestedPopupShell,
-  width: { '<768': '100%', default: '416px' },
-};
+const declinedResultPopupConfig = computed(() => compactBottomSheetConfig('416px'));
 
-const waitConfirmPopupConfig = {
-  ...nestedPopupShell,
-  width: { '<768': '100%', default: '416px' },
-};
+function compactBottomSheetConfig(desktopWidth, { scrollable = false } = {}) {
+  if (breakpoints.state.mobile) {
+    return createDashboardSidebarSlideInConfig({
+      from: 'bottom',
+      offset: '0px',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '100%',
+      shouldShowOverlay: false,
+      shouldCloseOnOutsideClick: false,
+      shouldCloseOnEscape: true,
+      shouldLockBodyScroll: true,
+      scrollable,
+      speed: '300ms',
+      closeSpeed: '300ms',
+      forceZIndex: 22000,
+    });
+  }
+  return {
+    ...nestedPopupShell,
+    width: desktopWidth,
+  };
+}
 
-const refundSentPopupConfig = {
-  ...nestedPopupShell,
-  width: { '<768': '100%', default: '416px' },
-};
+const waitConfirmPopupConfig = computed(() => compactBottomSheetConfig('416px'));
 
-const fileComplaintPopupConfig = {
+const refundSentPopupConfig = computed(() => compactBottomSheetConfig('416px'));
+
+const fileComplaintPopupConfig = computed(() => compactBottomSheetConfig('512px'));
+
+const markResolvedPopupConfig = {
   ...nestedPopupShell,
   width: { '<768': '100%', default: '512px' },
 };
@@ -1389,6 +1445,11 @@ const detailView = computed(() => {
     disputeResolved: isDisputeResolved.value,
   });
 });
+
+/** Below 768, start processing pins request decline and CONFIRM ORDER to the bottom. */
+const showMobileStartFooter = computed(() => (
+  breakpoints.state.mobile && Boolean(detailView.value?.showConfirm)
+));
 
 const delayAlert = computed(() => {
   const kind = detailView.value?.delayAlert;

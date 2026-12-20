@@ -17,7 +17,7 @@
   >
     <div
       data-component="cpr-report-logged-in-popup"
-      class="relative flex w-full flex-col gap-4 bg-black/70 p-6 md:w-[560px] md:max-w-[95vw]"
+      class="relative flex w-full flex-col gap-4 bg-black/70 p-3 md:w-[560px] md:max-w-[95vw] md:p-6"
     >
       <div class="flex w-full items-start gap-2.5">
         <h2 class="min-w-0 flex-1 text-2xl font-bold leading-6 tracking-[0.24px] text-[#F5F5F4]">
@@ -230,13 +230,16 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import breakpoints from '@/composables/breakpoints.js';
 import BasePopup from '@/components/ui/popups/BasePopup.vue';
+import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createDashboardSidebarSlideInConfig.js';
 import { useCprSrcMap } from './cprAssets.js';
 import DashboardTextInput from '@/components/forms/inputs/DashboardTextInput.vue';
 import UnifiedSelect from '@/components/ui/dropdowns/select/UnifiedSelect.vue';
 import DashboardPrimaryButton from '@/components/ui/buttons/DashboardPrimaryButton.vue';
 
 const { t } = useI18n();
+const isCompact = computed(() => breakpoints.state.mobile);
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -259,25 +262,46 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'close', 'send']);
 
-const reportPopupConfig = computed(() => ({
-  actionType: 'popup',
-  position: 'center',
-  customEffect: 'instant',
-  offset: '0px',
-  speed: '0ms',
-  effect: 'ease',
-  shouldShowOverlay: false,
-  forceZIndex: 22000,
-  shouldCloseOnOutsideClick: false,
-  shouldLockBodyScroll: true,
-  shouldCloseOnEscape: true,
-  width: { '<768': '100%', default: '560px' },
-  height: { default: 'auto' },
-  maxHeight: { default: '90vh' },
-  scrollable: true,
-  closeSpeed: '0ms',
-  closeEffect: 'instant',
-}));
+const reportPopupConfig = computed(() => {
+  // Below 768: report sheet rises from the bottom and sizes to the full form.
+  if (isCompact.value) {
+    return createDashboardSidebarSlideInConfig({
+      from: 'bottom',
+      offset: '0px',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '100%',
+      shouldShowOverlay: false,
+      shouldCloseOnOutsideClick: false,
+      shouldCloseOnEscape: true,
+      shouldLockBodyScroll: true,
+      scrollable: false,
+      speed: '300ms',
+      closeSpeed: '300ms',
+      forceZIndex: 22000,
+    });
+  }
+
+  return {
+    actionType: 'popup',
+    position: 'center',
+    customEffect: 'instant',
+    offset: '0px',
+    speed: '0ms',
+    effect: 'ease',
+    shouldShowOverlay: false,
+    forceZIndex: 22000,
+    shouldCloseOnOutsideClick: false,
+    shouldLockBodyScroll: true,
+    shouldCloseOnEscape: true,
+    width: '560px',
+    height: { default: 'auto' },
+    maxHeight: { default: '90vh' },
+    scrollable: true,
+    closeSpeed: '0ms',
+    closeEffect: 'instant',
+  };
+});
 
 const assets = useCprSrcMap({
   close: 'report-close.svg',

@@ -4463,13 +4463,19 @@
       "header": {
         "setting": "Custom Request Setting",
         "blockedUsers": "Blocked users",
-        "search": "Search..."
+        "search": "Search...",
+        "filter": "Filter"
       },
       "filter": {
         "label": "Order type",
         "all": "All orders",
         "kinks": "Kinks",
-        "clips": "Clips"
+        "clips": "Clips",
+        "orderBy": "ORDER BY",
+        "sortBy": "SORT BY",
+        "reset": "Reset Filter",
+        "apply": "APPLY",
+        "back": "Back"
       },
       "blockFrom": "Block {handle} from:",
       "cancelConfirm": "Are you sure you want to Cancel this order?",

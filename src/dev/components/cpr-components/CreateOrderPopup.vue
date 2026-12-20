@@ -48,12 +48,13 @@
           />
         </div>
         <div
-          class="min-w-0 flex-1 filter drop-shadow-[3px_3px_0px_#000000] group hover:drop-shadow-[3px_3px_0px_#07F468]"
+          class="min-w-0 flex-1 filter drop-shadow-[3px_3px_0px_#000000] group hover:drop-shadow-[3px_3px_0px_#07F468] max-[374px]:flex-[1.45]"
         >
           <DashboardPrimaryButton data-action="create"
             theme="cprPopupCreateOrder"
             :text="confirmText || t('customRequest.copy.p078')"
             :left-icon="confirmIcon || iconSrc.confirm"
+            custom-class="max-[374px]:!gap-1 max-[374px]:!pl-3.5 max-[374px]:!pr-1 max-[374px]:[&>span]:!gap-1 max-[374px]:[&>span>span]:!gap-1 max-[374px]:[&>span>span>span]:whitespace-nowrap"
             :wrapper-overrides="btnWrappers"
             @click="emit('create')"
           />

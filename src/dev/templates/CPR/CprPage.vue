@@ -2,98 +2,156 @@
   <DashboardSharedTwoColLayout>
     <div
       data-component="cpr-page"
-      class="flex min-w-0 flex-col gap-6 px-4 pb-8 pt-6 md:px-10 md:pt-10"
+      class="flex min-w-0 flex-col pb-8 md:pt-10"
     >
-      <CprCustomRequestSetting
-        v-if="isModel && showSetting"
-        @close="showSetting = false"
-      />
+      <!-- Header / setting keep page padding; table below is full-bleed -->
+      <div
+        class="flex min-w-0 flex-col gap-6"
+        :class="settingEditFullWidth ? 'px-0' : 'px-4 md:px-10'"
+      >
+        <CprCustomRequestSetting
+          v-if="isModel && showSetting"
+          :compact="isCompact"
+          @close="closeSetting"
+          @step-change="settingStep = $event"
+          @blocked-users="showBlockedUsers = true"
+        />
 
-      <header v-else class="flex flex-col gap-6">
-        <div class="flex items-start justify-between gap-4">
-          <Heading
-            tag="h1"
-            theme="custom"
-            no-wrap
-            add-class="text-[30px] font-medium leading-[38px] text-[#475467] dark:text-[#b1aaa0]"
-            :text="t('customRequest.copy.p066')"
-          />
+        <header v-if="showOrdersChrome" class="flex flex-col gap-4 md:gap-6">
+          <!-- Below 768 (Figma 14:163876): search + filter share one bar -->
+          <div class="flex flex-col gap-3 md:hidden">
+            <div v-if="tableRole === 'fan'" class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-lg border border-[#07F468] px-3 py-2 text-xs font-semibold text-[#067647] hover:bg-[#07F468]/10"
+                @click="onPlaceFanKinksOrder"
+              >
+                New kinks order
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-lg border border-[#22CCEE] px-3 py-2 text-xs font-semibold text-[#0E7090] hover:bg-[#22CCEE]/10"
+                @click="onPlaceFanClipsOrder"
+              >
+                New clips order
+              </button>
+            </div>
 
-          <div v-if="isModel" class="flex shrink-0 items-center gap-4">
-            <button
-              data-action="open-custom-request-setting"
-              type="button"
-              class="inline-flex items-center gap-2 px-2 py-1"
-              @click="showSetting = true"
-            >
-              <img :src="icons.settings" alt="" class="size-4 shrink-0 object-contain" />
-              <span class="whitespace-nowrap text-xs font-semibold capitalize tracking-[0.3px] text-[#667085] dark:text-[#9e9589]">
-                {{ t('customRequest.orders.header.setting') }}
-              </span>
-            </button>
+            <div class="-mx-4 inline-flex h-12 w-[calc(100%+2rem)] items-center justify-center bg-white/70 backdrop-blur-[50px] dark:bg-white/10">
+              <label class="flex min-w-0 flex-1 items-center gap-2 px-3">
+                <img :src="icons.search" alt="" class="size-5 shrink-0 object-contain" />
+                <input
+                  id="cpr-orders-search-compact"
+                  v-model="searchQuery"
+                  type="text"
+                  :placeholder="t('customRequest.orders.header.search')"
+                  class="min-w-0 flex-1 border-0 bg-transparent text-base leading-6 text-[#344054] outline-none placeholder:text-[#667085] dark:text-[#dbd8d3] dark:placeholder:text-[#9e9589]"
+                />
+              </label>
+              <button
+                data-action="toggle-order-filter-drawer"
+                type="button"
+                class="inline-flex size-10 shrink-0 items-center justify-center border-0 bg-transparent p-0"
+                :aria-expanded="filterDrawerOpen"
+                :aria-label="t('customRequest.orders.header.filter')"
+                @click="toggleFilterDrawer"
+              >
+                <svg class="size-5 text-[#667085] dark:text-[#9e9589]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2.5 3.333h15L11.667 10.5v5.417L8.333 17.5v-7L2.5 3.333Z" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
 
-            <button
-              data-action="open-blocked-users"
-              type="button"
-              class="inline-flex items-center gap-2 px-2 py-1"
-              @click="showBlockedUsers = true"
-            >
-              <img :src="icons.blocked" alt="" class="size-4 shrink-0 object-contain" />
-              <span class="inline-flex items-start gap-0.5 whitespace-nowrap text-[#FF4405]">
-                <span class="text-xs font-semibold capitalize tracking-[0.3px]">
-                  {{ t('customRequest.orders.header.blockedUsers') }}
-                </span>
-                <span class="text-[9px] font-normal leading-[8px] tracking-[0.225px]">9</span>
-              </span>
-            </button>
           </div>
 
-          <div v-else-if="tableRole === 'fan'" class="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              class="inline-flex items-center gap-2 rounded-lg border border-[#07F468] px-3 py-2 text-xs font-semibold text-[#067647] hover:bg-[#07F468]/10"
-              @click="onPlaceFanKinksOrder"
-            >
-              New kinks order
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-2 rounded-lg border border-[#22CCEE] px-3 py-2 text-xs font-semibold text-[#0E7090] hover:bg-[#22CCEE]/10"
-              @click="onPlaceFanClipsOrder"
-            >
-              New clips order
-            </button>
-          </div>
-        </div>
-
-        <p
-          v-if="flowNotice"
-          class="rounded-lg border border-[#07F468]/40 bg-[#07F468]/10 px-3 py-2 text-sm text-[#067647]"
-        >
-          {{ flowNotice }}
-        </p>
-
-        <div class="flex flex-wrap items-center gap-4">
-          <CprOrderStatusTabs v-model="statusTab" :tabs="statusTabs" />
-
-          <div class="flex min-w-[250px] flex-1 items-center gap-2">
-            <label class="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 drop-shadow-[0px_1px_1px_rgba(16,24,40,0.05)]">
-              <img :src="icons.search" alt="" class="size-5 shrink-0 object-contain" />
-              <input
-                id="cpr-orders-search"
-                v-model="searchQuery"
-                type="text"
-                :placeholder="t('customRequest.orders.header.search')"
-                class="min-w-0 flex-1 border-0 bg-transparent text-base leading-6 text-[#667085] outline-none placeholder:text-[#667085] dark:text-[#9e9589] dark:placeholder:text-[#9e9589]"
+          <div class="hidden flex-col gap-6 md:flex">
+            <div class="flex items-start justify-between gap-4">
+              <Heading
+                tag="h1"
+                theme="custom"
+                no-wrap
+                add-class="text-[30px] font-medium leading-[38px] text-[#475467] dark:text-[#b1aaa0]"
+                :text="t('customRequest.copy.p066')"
               />
-            </label>
-            <CprOrderTypeDropdown v-model="orderType" />
+
+              <div v-if="isModel" class="flex shrink-0 items-center gap-4">
+                <button
+                  data-action="open-custom-request-setting"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-2 py-1"
+                  @click="openSetting"
+                >
+                  <img :src="icons.settings" alt="" class="size-4 shrink-0 object-contain" />
+                  <span class="whitespace-nowrap text-xs font-semibold capitalize tracking-[0.3px] text-[#667085] dark:text-[#9e9589]">
+                    {{ t('customRequest.orders.header.setting') }}
+                  </span>
+                </button>
+
+                <button
+                  data-action="open-blocked-users"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-2 py-1"
+                  @click="showBlockedUsers = true"
+                >
+                  <img :src="icons.blocked" alt="" class="size-4 shrink-0 object-contain" />
+                  <span class="inline-flex items-start gap-0.5 whitespace-nowrap text-[#FF4405]">
+                    <span class="text-xs font-semibold capitalize tracking-[0.3px]">
+                      {{ t('customRequest.orders.header.blockedUsers') }}
+                    </span>
+                    <span class="text-[9px] font-normal leading-[8px] tracking-[0.225px]">9</span>
+                  </span>
+                </button>
+              </div>
+
+              <div v-else-if="tableRole === 'fan'" class="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-lg border border-[#07F468] px-3 py-2 text-xs font-semibold text-[#067647] hover:bg-[#07F468]/10"
+                  @click="onPlaceFanKinksOrder"
+                >
+                  New kinks order
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-lg border border-[#22CCEE] px-3 py-2 text-xs font-semibold text-[#0E7090] hover:bg-[#22CCEE]/10"
+                  @click="onPlaceFanClipsOrder"
+                >
+                  New clips order
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <CprOrderStatusTabs v-model="statusTab" :tabs="statusTabs" />
+
+              <div class="flex min-w-[250px] flex-1 items-center gap-2">
+                <label class="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 drop-shadow-[0px_1px_1px_rgba(16,24,40,0.05)]">
+                  <img :src="icons.search" alt="" class="size-5 shrink-0 object-contain" />
+                  <input
+                    id="cpr-orders-search"
+                    v-model="searchQuery"
+                    type="text"
+                    :placeholder="t('customRequest.orders.header.search')"
+                    class="min-w-0 flex-1 border-0 bg-transparent text-base leading-6 text-[#667085] outline-none placeholder:text-[#667085] dark:text-[#9e9589] dark:placeholder:text-[#9e9589]"
+                  />
+                </label>
+                <CprOrderTypeDropdown v-model="orderType" />
+              </div>
+            </div>
           </div>
-        </div>
-      </header>
+
+          <p
+            v-if="flowNotice"
+            class="rounded-lg border border-[#07F468]/40 bg-[#07F468]/10 px-3 py-2 text-sm text-[#067647]"
+          >
+            {{ flowNotice }}
+          </p>
+        </header>
+      </div>
 
       <CprCustomRequestOrdersTable
-        v-if="tableRole && !showSetting"
+        v-if="tableRole && showOrdersChrome"
+        class="w-full min-w-0"
         :role="tableRole"
         :flow="orderType"
         :rows="tableRows"
@@ -104,7 +162,7 @@
 
     <Teleport to="body">
       <div
-        v-if="isModel && showBlockedUsers && !showSetting"
+        v-if="isModel && showBlockedUsers && showOrdersChrome"
         class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
         aria-hidden="true"
         @click="showBlockedUsers = false"
@@ -112,7 +170,7 @@
     </Teleport>
     <BasePopup
       v-if="isModel"
-      :model-value="showBlockedUsers && !showSetting"
+      :model-value="showBlockedUsers && showOrdersChrome"
       :popup-config="blockedUsersPopupConfig"
       @update:model-value="showBlockedUsers = $event"
     >
@@ -121,6 +179,16 @@
         @back="showBlockedUsers = false"
       />
     </BasePopup>
+
+    <CprOrderFilterDrawer
+      v-if="isCompact && showOrdersChrome"
+      v-model="filterDrawerOpen"
+      v-model:status="statusTab"
+      v-model:order-type="orderType"
+      :status-options="filterStatusOptions"
+      :sort-options="filterSortOptions"
+      @reset="resetOrderFilters"
+    />
 
     <CprOrderDetailPopup
       v-if="tableRole"
@@ -149,6 +217,7 @@
       @update:model-value="showCreateOrder = $event"
     >
       <CreateOrderPopup
+        class="max-md:max-w-none"
         :items="createOrderPricingItems"
         :adjustment="t('customRequest.copy.p242')"
         :total="t('customRequest.copy.p243')"
@@ -257,6 +326,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import breakpoints from '@/composables/breakpoints.js';
 import BasePopup from '@/components/ui/popups/BasePopup.vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/useAuthStore.js';
@@ -269,6 +339,7 @@ import CprCustomRequestOrdersTable from '@/dev/components/cpr-components/CprCust
 import CprCustomRequestSetting from '@/dev/templates/CPR/CprCustomRequestSetting.vue';
 import CprOrderTypeDropdown from '@/dev/components/cpr-components/CprOrderTypeDropdown.vue';
 import CprOrderStatusTabs from '@/dev/components/cpr-components/CprOrderStatusTabs.vue';
+import CprOrderFilterDrawer from '@/dev/components/cpr-components/CprOrderFilterDrawer.vue';
 import BlockUserPopup from '@/dev/components/cpr-components/BlockUserPopup.vue';
 import RequestDeclineOrderConfirmPopup from '@/dev/components/cpr-components/RequestDeclineOrderConfirmPopup.vue';
 import BlockUserFromPopup from '@/dev/components/cpr-components/BlockUserFromPopup.vue';
@@ -277,8 +348,10 @@ import CprOrderDetailPopup from '@/dev/components/cpr-components/CprOrderDetailP
 import CreateOrderPopup from '@/dev/components/cpr-components/CreateOrderPopup.vue';
 import CprPurchaseFlowPopup from '@/dev/components/cpr-components/CprPurchaseFlowPopup.vue';
 import { useCprSrcMap } from '@/dev/components/cpr-components/cprAssets.js';
+import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createDashboardSidebarSlideInConfig.js';
 import { getDemoOrderRows } from '@/dev/components/cpr-components/cprCustomRequestOrdersTable.config.js';
 import { setCheckoutMockScenario } from '@/dev/utils/checkout/checkoutMockApi.js';
+import { useCprMobileHeader } from '@/composables/useCprMobileHeader.js';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -303,6 +376,17 @@ const blockedUsersPopupConfig = {
   maxHeight: { default: '90vh' },
 };
 const showSetting = ref(false);
+const settingStep = ref('list');
+const filterDrawerOpen = ref(false);
+const isCompact = computed(() => breakpoints.state.mobile);
+const settingEditFullWidth = computed(() => (
+  isCompact.value && showSetting.value && settingStep.value !== 'list'
+));
+const showOrdersChrome = computed(() => {
+  if (!showSetting.value) return true;
+  // Compact list stays on the orders page; the setting opens as a bottom drawer.
+  return isCompact.value && settingStep.value === 'list';
+});
 const orderType = ref('all');
 const statusTab = ref('progress');
 const searchQuery = ref('');
@@ -316,23 +400,44 @@ const purchaseOpen = ref(false);
 const purchaseRow = ref(null);
 const showCreateOrder = ref(false);
 
-const createOrderPopupConfig = {
-  actionType: 'popup',
-  position: 'center',
-  customEffect: 'instant',
-  speed: '0ms',
-  closeSpeed: '0ms',
-  closeEffect: 'instant',
-  shouldShowOverlay: false,
-  forceZIndex: 23000,
-  shouldCloseOnOutsideClick: false,
-  shouldCloseOnEscape: true,
-  shouldLockBodyScroll: true,
-  scrollable: true,
-  width: { '<768': '100%', default: '555px' },
-  height: { default: 'auto' },
-  maxHeight: { default: '90vh' },
-};
+const createOrderPopupConfig = computed(() => {
+  // Below 768: confirm sheet rises from the bottom at full width.
+  if (isCompact.value) {
+    return createDashboardSidebarSlideInConfig({
+      from: 'bottom',
+      offset: '0px',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '100%',
+      shouldShowOverlay: false,
+      shouldCloseOnOutsideClick: false,
+      shouldCloseOnEscape: true,
+      shouldLockBodyScroll: true,
+      scrollable: true,
+      speed: '300ms',
+      closeSpeed: '300ms',
+      forceZIndex: 23000,
+    });
+  }
+
+  return {
+    actionType: 'popup',
+    position: 'center',
+    customEffect: 'instant',
+    speed: '0ms',
+    closeSpeed: '0ms',
+    closeEffect: 'instant',
+    shouldShowOverlay: false,
+    forceZIndex: 23000,
+    shouldCloseOnOutsideClick: false,
+    shouldCloseOnEscape: true,
+    shouldLockBodyScroll: true,
+    scrollable: true,
+    width: '555px',
+    height: { default: 'auto' },
+    maxHeight: { default: '90vh' },
+  };
+});
 
 const createOrderPricingItems = computed(() => [
   { label: t('customRequest.copy.p398'), value: t('customRequest.copy.p379'), price: t('customRequest.copy.p260') },
@@ -366,6 +471,11 @@ const tableRole = computed(() => {
 });
 
 const isModel = computed(() => tableRole.value === 'model');
+const { openSettingTick } = useCprMobileHeader();
+
+watch(openSettingTick, (tick) => {
+  if (tick > 0 && isModel.value) openSetting();
+});
 
 onMounted(() => {
   liveOrders.ensureSeed();
@@ -380,7 +490,7 @@ onBeforeUnmount(() => {
 const liveRows = computed(() => {
   // Track Pinia orders so model→fan status updates re-render the table.
   void liveOrders.orders;
-  return liveOrders.rowsFor(tableRole.value, orderType.value);
+  return liveOrders.rowsFor(tableRole.value, 'all');
 });
 
 function showNotice(message) {
@@ -389,6 +499,16 @@ function showNotice(message) {
   showNotice._timer = window.setTimeout(() => {
     flowNotice.value = '';
   }, 4000);
+}
+
+function openSetting() {
+  settingStep.value = 'list';
+  showSetting.value = true;
+}
+
+function closeSetting() {
+  showSetting.value = false;
+  settingStep.value = 'list';
 }
 
 function closePopup() {
@@ -967,12 +1087,11 @@ function isShippedOrder(row) {
   return row.statusKey === 'complete';
 }
 
-const orderRows = computed(() => {
+const searchedRows = computed(() => {
   if (!tableRole.value) return [];
 
   // Phase 1: live kinks flow rows (+ any restored static demo rows if flag on)
-  const flows = orderType.value === 'all' ? ['kinks', 'clips'] : [orderType.value];
-  const staticRows = flows.flatMap((flow) =>
+  const staticRows = ['kinks', 'clips'].flatMap((flow) =>
     getDemoOrderRows(tableRole.value, flow).map((row) => {
       const id = `${flow}-${row.id}`;
       const override = orderStatusOverrides.value[id];
@@ -997,6 +1116,11 @@ const orderRows = computed(() => {
   return rows;
 });
 
+const orderRows = computed(() => {
+  if (orderType.value === 'all') return searchedRows.value;
+  return searchedRows.value.filter((row) => row.flow === orderType.value);
+});
+
 watch(liveRows, (rows) => {
   if (!activeOrder.value) return;
   const next = rows.find((row) => row.id === activeOrder.value.id);
@@ -1007,17 +1131,64 @@ watch(tableRole, () => {
   liveOrders.hydrateFromStorage();
 });
 
-const statusTabs = computed(() => {
-  const rows = orderRows.value;
+function statusCounts(rows) {
   const canceled = rows.filter((row) => row.statusKey === 'cancelled' || row.statusKey === 'declined').length;
   const completed = rows.filter((row) => isShippedOrder(row)).length;
   const progress = rows.filter((row) => !closedStatuses.includes(row.statusKey)).length;
+  return { progress, completed, canceled, all: rows.length };
+}
+
+const statusTabs = computed(() => {
+  const counts = statusCounts(orderRows.value);
   return [
-    { id: 'progress', label: t('customRequest.copy.p503'), count: progress },
-    { id: 'completed', label: t('customRequest.copy.p504'), count: completed },
-    { id: 'canceled', label: t('customRequest.copy.p505'), count: canceled },
-    { id: 'all', label: t('customRequest.copy.p506'), count: rows.length },
+    { id: 'progress', label: t('customRequest.copy.p503'), count: counts.progress },
+    { id: 'completed', label: t('customRequest.copy.p504'), count: counts.completed },
+    { id: 'canceled', label: t('customRequest.copy.p505'), count: counts.canceled },
+    { id: 'all', label: t('customRequest.copy.p506'), count: counts.all },
   ];
+});
+
+const filterStatusOptions = computed(() => {
+  const counts = statusCounts(orderRows.value);
+  return [
+    { value: 'progress', label: t('customRequest.copy.p503'), count: counts.progress },
+    { value: 'completed', label: t('customRequest.copy.p504'), count: counts.completed },
+    { value: 'canceled', label: t('customRequest.copy.p505'), count: counts.canceled },
+    { value: 'all', label: t('customRequest.copy.p506'), count: counts.all },
+  ];
+});
+
+const filterSortOptions = computed(() => {
+  const rows = searchedRows.value;
+  const inStatus = (list) => {
+    if (statusTab.value === 'completed') return list.filter((row) => isShippedOrder(row));
+    if (statusTab.value === 'canceled') {
+      return list.filter((row) => row.statusKey === 'cancelled' || row.statusKey === 'declined');
+    }
+    if (statusTab.value === 'progress') {
+      return list.filter((row) => !closedStatuses.includes(row.statusKey));
+    }
+    return list;
+  };
+  const scoped = inStatus(rows);
+  return [
+    { value: 'all', label: t('customRequest.orders.filter.all'), count: scoped.length },
+    { value: 'kinks', label: t('customRequest.orders.filter.kinks'), count: scoped.filter((row) => row.flow === 'kinks').length },
+    { value: 'clips', label: t('customRequest.orders.filter.clips'), count: scoped.filter((row) => row.flow === 'clips').length },
+  ];
+});
+
+function toggleFilterDrawer() {
+  filterDrawerOpen.value = !filterDrawerOpen.value;
+}
+
+function resetOrderFilters() {
+  statusTab.value = 'progress';
+  orderType.value = 'all';
+}
+
+watch(isCompact, (compact) => {
+  if (!compact) filterDrawerOpen.value = false;
 });
 
 const tableRows = computed(() => {

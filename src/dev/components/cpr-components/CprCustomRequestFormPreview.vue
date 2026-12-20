@@ -1,7 +1,8 @@
 <template>
   <!-- Fan custom request form card (Figma 14:175442 / 14:175653) — flow: kinks | clips -->
   <article data-component="cpr-custom-request-form-preview"
-    class="flex w-full max-w-[531px] flex-col bg-[rgba(34,34,34,0.9)]"
+    class="flex w-full flex-col bg-[rgba(34,34,34,0.9)]"
+    :class="fillHeight ? 'h-full max-w-none min-h-0' : 'max-w-[531px]'"
   >
     <!-- Hero -->
     <div class="relative aspect-[531/150] w-full shrink-0 overflow-hidden">
@@ -43,11 +44,13 @@
     <!-- Scrollable form -->
     <div
       class="relative flex w-full flex-col gap-4 p-4 backdrop-blur-[25px] drop-shadow-[0_0_4px_rgba(0,0,0,0.5)]"
+      :class="fillHeight ? 'min-h-0 flex-1' : ''"
     >
       <div
         ref="scrollBodyRef"
         class="cpr-form-preview-scroll flex w-full flex-col gap-5 overflow-x-clip overflow-y-auto"
-        :style="scrollMaxHeight ? { maxHeight: scrollMaxHeight } : undefined"
+        :class="fillHeight ? 'min-h-0 flex-1' : ''"
+        :style="fillHeight ? undefined : (scrollMaxHeight ? { maxHeight: scrollMaxHeight } : undefined)"
         @scroll="updateScrollThumb"
       >
         <div class="flex w-full flex-col gap-[15px]">
@@ -339,6 +342,11 @@ const props = defineProps({
   scrollMaxHeight: {
     type: String,
     default: '500px',
+  },
+  /** Drawer / popup — fill BasePopup height (Figma 14:198022) */
+  fillHeight: {
+    type: Boolean,
+    default: false,
   },
   showScrollThumb: {
     type: Boolean,

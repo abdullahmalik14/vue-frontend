@@ -1,8 +1,8 @@
 <template>
   <!-- CPR main orders table — Model/Fan × Kinks/Clips (Figma 14:176079 / 358 / 696 / 962) -->
   <div data-component="cpr-custom-request-orders-table" class="cpr-orders-table w-full min-w-0">
-    <!-- Below xs-small (375px) — card list (Figma 14:153492) + swipe actions (14:153537) -->
-    <div class="flex flex-col gap-1.5 bg-[#eaecf0] py-1 xs-small:hidden dark:bg-[#0C111D]">
+    <!-- Below md (768px) — card list (Figma 14:153492 / M-767) + swipe actions (14:153537) -->
+    <div class="flex flex-col gap-1.5 bg-[#eaecf0] md:hidden dark:bg-[#0C111D]">
       <article
         v-for="row in tableRows"
         :key="row.id"
@@ -164,7 +164,7 @@
       </article>
     </div>
 
-    <div class="hidden min-w-0 xs-small:block">
+    <div class="hidden min-w-0 md:block">
     <FlexTable
       :columns="columns"
       :rows="tableRows"
@@ -396,7 +396,7 @@
       </template>
 
       <template #cell.utilities="{ row }">
-        <div class="flex h-14 w-full items-center justify-end gap-3 pr-3">
+        <div class="flex h-14 w-full items-center justify-end gap-2 pr-2">
           <button
             v-if="row.chat"
             type="button"
@@ -828,7 +828,7 @@ const tableTheme = {
 <style scoped>
 .cpr-orders-table {
   width: 100%;
-  max-width: 100%;
+  /* no max-width — page -mx bleed needs room on the right */
   min-width: 0;
 }
 

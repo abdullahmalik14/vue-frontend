@@ -788,17 +788,17 @@ const dashboardPrimaryButtonThemes = {
   cprFormEditCancel: {
     variant: "none",
     textClass:
-      "!text-lg !font-medium !leading-7 !normal-case !text-[#0C111D] group-disabled:!text-[#98A2B3] dark:!text-[#dbd8d3] dark:group-disabled:!text-[#98A2B3]",
+      "!text-lg !font-medium !leading-7 !normal-case !text-[#0C111D] transition-colors duration-200 group-hover:!text-[#07F468] group-disabled:!text-[#98A2B3] group-disabled:group-hover:!text-[#98A2B3] dark:!text-[#dbd8d3] dark:group-hover:!text-[#07F468] dark:group-disabled:!text-[#98A2B3] dark:group-disabled:group-hover:!text-[#98A2B3]",
     customClass:
-      "group inline-flex items-center justify-center border-none bg-transparent p-0 outline-none cursor-pointer enabled:hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-100",
+      "group inline-flex items-center justify-center border-none bg-transparent p-0 outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-100",
   },
-  /** CPR form editor — SAVE (black bar, green text; empty form = grey) */
+  /** CPR form editor — SAVE (black bar, green text; hover reverse; empty form = grey) */
   cprFormEditSave: {
     variant: "none",
     textClass:
-      "!text-lg !font-medium !leading-7 !normal-case !text-[#07F468] group-disabled:!text-[#98A2B3]",
+      "!text-lg !font-medium !leading-7 !normal-case !text-[#07F468] transition-colors duration-200 group-hover:!text-[#0C111D] group-disabled:!text-[#98A2B3] group-disabled:group-hover:!text-[#98A2B3]",
     customClass:
-      "group inline-flex h-10 min-w-[87px] items-center justify-center border-none bg-black px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black/90 disabled:cursor-not-allowed disabled:bg-[#344054]/5 disabled:opacity-100 dark:bg-[#0a0e17] dark:disabled:bg-[#323e52]/5",
+      "group inline-flex h-10 min-w-[87px] items-center justify-center border-none bg-black px-2 py-1 outline-none cursor-pointer transition-colors duration-200 enabled:hover:bg-[#07F468] disabled:cursor-not-allowed disabled:bg-[#344054]/5 disabled:opacity-100 dark:bg-[#0a0e17] dark:enabled:hover:bg-[#07F468] dark:disabled:bg-[#323e52]/5",
   },
   /** CPR Report popup — SEND (Figma 14:200242; disabled white/20) */
   cprReportSend: {
@@ -901,7 +901,7 @@ const dashboardPrimaryButtonThemes = {
     textClass:
       "!text-sm !font-medium !leading-6 !normal-case !capitalize !tracking-[0.35px] !text-white group-hover:!text-[#2ED3B7]",
     customClass:
-      "group flex h-[26px] min-w-[85px] w-max items-center justify-center gap-2.5 border-none bg-[#2ED3B7] p-2 outline-none cursor-pointer enabled:hover:bg-white [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+      "group flex h-[26px] min-w-[85px] w-max shrink-0 items-center justify-center gap-2.5 whitespace-nowrap border-none bg-[#2ED3B7] p-2 outline-none cursor-pointer enabled:hover:bg-white [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
   },
   /** CPR chat — Our dispute has been resolved (green → black reverse) */
   cprDisputeResolved: {
@@ -938,6 +938,34 @@ const dashboardPrimaryButtonThemes = {
       "!text-lg !font-medium !leading-7 !uppercase !text-black group-hover:!text-[#07F468]",
     customClass:
       "group flex h-10 min-h-10 w-full min-w-0 flex-1 items-center justify-center border-none bg-[#07F468] px-2 py-1 outline-none cursor-pointer enabled:hover:bg-black [&>span]:!justify-center",
+  },
+  /** CPR mobile filter drawer — Reset Filter (destructive light, outlined) */
+  cprFilterReset: {
+    variant: "none",
+    leftIconClass: "size-5 shrink-0 object-contain group-hover:brightness-0 group-hover:invert",
+    textClass:
+      "!text-sm !font-medium !capitalize !leading-6 !tracking-tight !text-orange-600 group-hover:!text-white",
+    customClass:
+      "group flex h-9 min-w-20 w-full items-center justify-center gap-2.5 border-none bg-white p-2 shadow-none outline-none cursor-pointer enabled:hover:bg-orange-600 [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR mobile filter drawer — APPLY (brand Dark). Hover swaps black/green. */
+  cprFilterApply: {
+    variant: "none",
+    leftIconClass: "size-5 shrink-0",
+    textClass:
+      "!text-base !font-medium !leading-6 !normal-case !text-green-500 group-hover:!text-black",
+    customClass:
+      "group flex h-full w-full flex-1 items-center justify-center gap-2.5 self-stretch border-none bg-black px-2 py-1 shadow-none outline-none cursor-pointer enabled:hover:bg-green-500 [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
+  },
+  /** CPR clip view source — Delete Clip (orange/black → black/orange reverse) */
+  cprDeleteClip: {
+    variant: "none",
+    leftIconClass:
+      "size-6 shrink-0 object-contain [filter:brightness(0)] group-hover:[filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)]",
+    textClass:
+      "!text-base !font-medium !leading-6 !normal-case !whitespace-nowrap !text-gray-900 group-hover:!text-orange-600",
+    customClass:
+      "group inline-flex h-10 min-w-24 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap border-none bg-orange-600 px-2 py-2 outline-none cursor-pointer enabled:hover:bg-black [&>span]:!gap-2.5 [&>span>span]:!gap-2.5",
   },
   /** Fan stay-offer popup — continue unsubscribing */
   fanStayOfferDecline: {

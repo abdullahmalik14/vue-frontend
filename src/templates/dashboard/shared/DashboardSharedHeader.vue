@@ -15,9 +15,26 @@
       ref="headerBarEl"
       class="flex flex-col gap-4 px-2 py-2 flex-1 z-[100] backdrop-blur-lg fixed inset-x-0 top-0 bg-gradient-to-t from-white/90 to-white/0 bg-slate-100/90 pointer-events-auto">
       <div class="flex justify-between items-center">
-        <!-- logo -->
+        <!-- logo, or CPR title on /dashboard/cpr (Figma 14:163876) -->
         <div class="flex items-center gap-1.5 relative">
-          <button type="button" @click="$router.push('/dashboard')" class="w-6 h-6 cursor-pointer bg-transparent border-0 p-0">
+          <button
+            v-if="isCprRoute"
+            type="button"
+            data-action="open-custom-request-setting"
+            class="inline-flex min-w-0 items-center gap-1.5 border-0 bg-transparent p-0"
+            @click="onCprHeaderClick"
+          >
+            <span class="truncate text-base font-medium leading-6 text-[#344054]">
+              {{ t('customRequest.copy.p066') }}
+            </span>
+            <img
+              v-if="isCprModel"
+              :src="cprSettingsIcon"
+              alt=""
+              class="size-4 shrink-0 object-contain"
+            />
+          </button>
+          <button v-else type="button" @click="$router.push('/dashboard')" class="w-6 h-6 cursor-pointer bg-transparent border-0 p-0">
             <img v-show="logoLoaded" :src="assets.logo" @load="logoLoaded = true" @error="logoLoaded = false" alt="logo"
               class="w-6 h-6 pointer-events-none opacity-80" />
             <div v-show="!logoLoaded" class="w-6 h-6 rounded bg-gray-200 animate-pulse"></div>
@@ -106,7 +123,9 @@
 
 <script setup>
 import NavDropdown from '@/components/ui/nav/dashboard/NavDropdown.vue';
-import { ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { computed, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import DashboardNotificationPopup from "@/components/ui/popups/DashboardNotificationPopup.vue";
 import DashboardProfilePopup from "@/components/ui/popups/DashboardProfilePopup.vue";
 import { getAssetUrl } from "@/systems/assets/assetLibrary.js";
@@ -115,11 +134,29 @@ import {
   getSharedComponentAssetMapping,
   groupComponentSlotsByPreloadTier,
 } from "@/systems/assets/resolveSharedComponentAssets.js";
+import { useAuthStore } from '@/stores/useAuthStore.js';
+import { useCprAsset } from '@/dev/components/cpr-components/cprAssets.js';
+import { useCprMobileHeader } from '@/composables/useCprMobileHeader.js';
 
 defineProps({
   /** When true, bypass internal mobile-only v-show (parent controls visibility via CSS). */
   forceVisible: { type: Boolean, default: false },
 });
+
+const route = useRoute();
+const { t } = useI18n();
+const authStore = useAuthStore();
+const { requestOpenSetting } = useCprMobileHeader();
+const cprSettingsIcon = useCprAsset('settings-02.svg').url;
+const isCprRoute = computed(() => route.path === '/dashboard/cpr');
+const isCprModel = computed(() => {
+  const role = authStore.userRole;
+  return role === 'creator' || role === 'model';
+});
+
+function onCprHeaderClick() {
+  if (isCprModel.value) requestOpenSetting();
+}
 
 const headerBarEl = ref(null);
 const headerOffsetPx = ref(0);

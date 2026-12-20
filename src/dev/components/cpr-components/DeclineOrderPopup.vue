@@ -60,13 +60,68 @@
       </div>
     </div>
 
-    <div class="flex items-center">
+    <!-- Below 768 the decline form follows the Figma flow: block choices, then Cancel and Decline Order. -->
+    <div class="flex w-full flex-col gap-2 md:hidden">
+      <button
+        v-for="option in blockOptions"
+        :key="option.id"
+        type="button"
+        class="flex w-full min-w-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left"
+        @click="toggleBlockOption(option.id)"
+      >
+        <span
+          class="relative box-border flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-solid"
+          :class="option.checked ? 'border-[#FF4405] bg-[#FF4405]' : 'border-[#D0D5DD] bg-white dark:bg-[#181a1b]'"
+          aria-hidden="true"
+        >
+          <svg
+            v-if="option.checked"
+            viewBox="0 0 16 16"
+            fill="none"
+            class="size-2.5"
+          >
+            <path
+              d="M3.5 8.25L6.75 11.5L12.5 4.5"
+              stroke="#FFFFFF"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="min-w-0 text-sm font-medium leading-5 text-[#FF4405] dark:text-[#ff571e]">
+          {{ option.label }}
+        </span>
+      </button>
+    </div>
+
+    <div class="hidden items-center md:flex">
       <DashboardPrimaryButton data-action="decline"
         theme="cprWaitPopupConfirm"
         :text="confirmText || t('customRequest.copy.p120')"
         :wrapper-overrides="btnWrappers"
-        @click="emit('decline', { reason: selectedReason, details })"
+        @click="submitDecline"
       />
+    </div>
+
+    <div class="flex w-full items-center gap-2 md:hidden">
+      <DashboardPrimaryButton
+        data-action="cancel"
+        theme="cprWaitPopupCancel"
+        :text="t('customRequest.copy.p115')"
+        :wrapper-overrides="btnWrappers"
+        @click="emit('close')"
+      />
+      <div class="min-w-0 flex-1">
+        <DashboardPrimaryButton
+          data-action="decline-mobile"
+          theme="cprWaitPopupConfirm"
+          :text="confirmText || t('customRequest.copy.p120')"
+          custom-class="!w-full !min-w-0 !max-w-none"
+          :wrapper-overrides="btnWrappers"
+          @click="submitDecline"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -134,6 +189,10 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  partyHandle: {
+    type: String,
+    default: '',
+  },
 });
 
 const emit = defineEmits([
@@ -156,6 +215,45 @@ const resolvedReasonOptions = computed(() => (
 
 const selectedReason = ref(props.modelValue);
 const details = ref(props.detailsModelValue);
+const blockCustomRequest = ref(true);
+const blockEverything = ref(true);
+
+const blockHandle = computed(() => {
+  const raw = String(props.partyHandle || '').trim();
+  if (!raw) return '@mangoes';
+  return raw.startsWith('@') ? raw : `@${raw}`;
+});
+
+function withBlockHandle(text) {
+  return String(text || '').replace(/@\S+/, blockHandle.value);
+}
+
+const blockOptions = computed(() => [
+  {
+    id: 'custom-request',
+    checked: blockCustomRequest.value,
+    label: withBlockHandle(t('customRequest.copy.p022')),
+  },
+  {
+    id: 'everything',
+    checked: blockEverything.value,
+    label: withBlockHandle(t('customRequest.copy.p015')),
+  },
+]);
+
+function toggleBlockOption(id) {
+  if (id === 'custom-request') blockCustomRequest.value = !blockCustomRequest.value;
+  else blockEverything.value = !blockEverything.value;
+}
+
+function submitDecline() {
+  emit('decline', {
+    reason: selectedReason.value,
+    details: details.value,
+    blockCustomRequest: blockCustomRequest.value,
+    blockEverything: blockEverything.value,
+  });
+}
 
 watch(
   () => props.modelValue,

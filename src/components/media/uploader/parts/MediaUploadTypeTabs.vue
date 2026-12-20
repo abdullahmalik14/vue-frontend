@@ -71,7 +71,7 @@
               :src="chevronDownUrl"
               alt=""
               class="h-5 w-5 brightness-0 invert transition-transform duration-200"
-              :class="{ 'rotate-180': isOpen }"
+              :class="{ 'rotate-180': reverseChevron ? !isOpen : isOpen }"
             />
           </div>
         </template>
@@ -146,6 +146,11 @@ const props = defineProps({
   },
   /** Always show segmented tabs (no mobile dropdown) — Plan Published/Draft, etc. */
   tabsOnly: {
+    type: Boolean,
+    default: false,
+  },
+  /** CPR thumbnail dropdown: closed state shows the opposite chevron. */
+  reverseChevron: {
     type: Boolean,
     default: false,
   },
