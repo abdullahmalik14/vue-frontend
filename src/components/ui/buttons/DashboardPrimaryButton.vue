@@ -731,11 +731,11 @@ const dashboardPrimaryButtonThemes = {
   cprRequestDecline: {
     variant: "none",
     leftIconClass:
-      "size-4 [filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)]",
+      "size-4 [filter:brightness(0)_saturate(100%)_invert(32%)_sepia(83%)_saturate(2544%)_hue-rotate(356deg)_brightness(100%)_contrast(105%)] group-hover:[filter:brightness(0)_saturate(100%)_invert(22%)_sepia(90%)_saturate(2800%)_hue-rotate(356deg)_brightness(90%)_contrast(105%)]",
     textClass:
-      "!text-base !font-medium !leading-6 !normal-case !text-[#FF4405] dark:!text-[#ff571e]",
+      "!text-base !font-medium !leading-6 !normal-case !text-[#FF4405] group-hover:!text-[#D92D20] dark:!text-[#ff571e] dark:group-hover:!text-[#ff7a4d]",
     customClass:
-      "inline-flex w-max items-center justify-center gap-2 border-none bg-transparent p-2 outline-none cursor-pointer [&>span]:!gap-2 [&>span>span]:!gap-2",
+      "group inline-flex w-max items-center justify-center gap-2 border-none bg-transparent p-2 outline-none cursor-pointer enabled:hover:bg-[#FF4405]/10 [&>span]:!gap-2 [&>span>span]:!gap-2",
   },
   /** CPR settings — Edit form row link (Figma 14:175332) */
   cprFormRowEdit: {

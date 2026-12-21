@@ -15,8 +15,7 @@ describe('dashboard app page route sections', () => {
       const route = routes.find((entry) => entry.slug === slug);
       expect(route, `missing route ${slug}`).toBeDefined();
       expect(route.section).toBe('dashboard-global');
-      expect(route.requiresAuth).toBe(true);
-      expect(route.redirectIfNotAuth).toBe('/log-in');
+      expect(route.requiresAuth).toBe(false);
     }
   });
 

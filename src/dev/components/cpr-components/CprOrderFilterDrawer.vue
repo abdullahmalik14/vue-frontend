@@ -83,7 +83,7 @@
 
       </div>
 
-      <footer class="flex w-full shrink-0 items-end justify-center gap-4 bg-white dark:bg-[#181a1b]">
+      <footer class="flex w-full shrink-0 items-end justify-center gap-4 p-2">
         <DashboardPrimaryButton
           data-action="reset-order-filter"
           theme="cprFilterReset"

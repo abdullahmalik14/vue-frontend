@@ -34,7 +34,7 @@
       @close="menuOpen = false"
     >
       <div
-        class="flex w-full min-w-[168px] flex-col items-start"
+        class="flex w-full min-w-[284px] flex-col items-start"
         role="listbox"
         :aria-label="filterLabel"
       >
@@ -46,7 +46,7 @@
           <button
             type="button"
             role="option"
-            class="flex w-full shrink-0 items-center rounded-[6px] px-2.5 py-[9px] text-left outline-none transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            class="flex w-full shrink-0 items-center rounded-[6px] px-2.5 py-2 text-left outline-none transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             :aria-selected="modelValue === option.value"
             @click="selectOption(option.value)"
           >
@@ -109,13 +109,13 @@ const triggerRef = ref(null);
 const dropdownRef = ref(null);
 const menuOpen = ref(false);
 
-/** Figma 14:199307 — panel + list item padding (px 10, py 9, icon 16, gap 8) */
+/** Figma order-type panel is 284px; item is px-2.5 py-2, icon 16, gap 8 */
 const dropdownConfig = {
   trigger: 'click',
   align: 'right',
   positionMode: 'below',
   offset: 8,
-  width: 168,
+  width: 284,
   zIndexBase: 10100,
   closeOnOutsideClick: true,
   style: {

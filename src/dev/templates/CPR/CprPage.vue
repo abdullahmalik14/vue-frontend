@@ -6,18 +6,22 @@
     >
       <!-- Header / setting keep page padding; table below is full-bleed -->
       <div
-        class="flex min-w-0 flex-col gap-6"
+        class="flex min-w-0 flex-col md:gap-6 gap-0"
+        :class="settingEditFullWidth ? 'px-0' : ''"
+      >
+      <div
+        v-if="isModel && showSetting"
         :class="settingEditFullWidth ? 'px-0' : 'px-4 md:px-10'"
       >
         <CprCustomRequestSetting
-          v-if="isModel && showSetting"
           :compact="isCompact"
           @close="closeSetting"
           @step-change="settingStep = $event"
           @blocked-users="showBlockedUsers = true"
         />
+      </div>
 
-        <header v-if="showOrdersChrome" class="flex flex-col gap-4 md:gap-6">
+        <header v-if="showOrdersChrome" class="px-4 md:px-10 flex flex-col gap-4 md:gap-6">
           <!-- Below 768 (Figma 14:163876): search + filter share one bar -->
           <div class="flex flex-col gap-3 md:hidden">
             <div v-if="tableRole === 'fan'" class="flex flex-wrap items-center gap-2">
@@ -147,22 +151,22 @@
             {{ flowNotice }}
           </p>
         </header>
+        <CprCustomRequestOrdersTable
+          v-if="tableRole && showOrdersChrome"
+          class="w-full min-w-0"
+          :role="tableRole"
+          :flow="orderType"
+          :rows="tableRows"
+          @row-more-action="onRowMoreAction"
+          @row-action="openOrder"
+        />
       </div>
 
-      <CprCustomRequestOrdersTable
-        v-if="tableRole && showOrdersChrome"
-        class="w-full min-w-0"
-        :role="tableRole"
-        :flow="orderType"
-        :rows="tableRows"
-        @row-more-action="onRowMoreAction"
-        @row-action="openOrder"
-      />
     </div>
 
     <Teleport to="body">
       <div
-        v-if="isModel && showBlockedUsers && showOrdersChrome"
+        v-if="isModel && showBlockedUsers"
         class="fixed inset-0 z-[21999] cursor-pointer bg-black/5 backdrop-blur-[7.5px]"
         aria-hidden="true"
         @click="showBlockedUsers = false"
@@ -170,7 +174,7 @@
     </Teleport>
     <BasePopup
       v-if="isModel"
-      :model-value="showBlockedUsers && showOrdersChrome"
+      :model-value="showBlockedUsers"
       :popup-config="blockedUsersPopupConfig"
       @update:model-value="showBlockedUsers = $event"
     >
@@ -352,40 +356,62 @@ import { createDashboardSidebarSlideInConfig } from '@/systems/dashboard/createD
 import { getDemoOrderRows } from '@/dev/components/cpr-components/cprCustomRequestOrdersTable.config.js';
 import { setCheckoutMockScenario } from '@/dev/utils/checkout/checkoutMockApi.js';
 import { useCprMobileHeader } from '@/composables/useCprMobileHeader.js';
+import { CPR_SETTING_STEP } from '@/dev/utils/customRequest/customRequestSetting.flow.js';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
 const liveOrders = useCprLiveOrdersStore();
 const showBlockedUsers = ref(false);
 
-const blockedUsersPopupConfig = {
-  actionType: 'popup',
-  position: 'center',
-  customEffect: 'instant',
-  speed: '0ms',
-  closeSpeed: '0ms',
-  closeEffect: 'instant',
-  shouldShowOverlay: false,
-  forceZIndex: 22000,
-  shouldCloseOnOutsideClick: false,
-  shouldCloseOnEscape: true,
-  shouldLockBodyScroll: true,
-  scrollable: true,
-  width: { '<768': '100%', default: '801px' },
-  height: { default: 'auto' },
-  maxHeight: { default: '90vh' },
-};
 const showSetting = ref(false);
-const settingStep = ref('list');
+const settingStep = ref(CPR_SETTING_STEP.list);
 const filterDrawerOpen = ref(false);
 const isCompact = computed(() => breakpoints.state.mobile);
+const blockedUsersPopupConfig = computed(() => {
+  // Below 768 the list rises from the bottom, above the setting drawer.
+  if (isCompact.value) {
+    return createDashboardSidebarSlideInConfig({
+      from: 'bottom',
+      offset: '0px',
+      width: '100%',
+      height: 'auto',
+      maxHeight: '90vh',
+      shouldShowOverlay: false,
+      shouldCloseOnOutsideClick: false,
+      shouldCloseOnEscape: true,
+      shouldLockBodyScroll: true,
+      scrollable: true,
+      speed: '300ms',
+      closeSpeed: '300ms',
+      forceZIndex: 22100,
+    });
+  }
+
+  return {
+    actionType: 'popup',
+    position: 'center',
+    customEffect: 'instant',
+    speed: '0ms',
+    closeSpeed: '0ms',
+    closeEffect: 'instant',
+    shouldShowOverlay: false,
+    forceZIndex: 22100,
+    shouldCloseOnOutsideClick: false,
+    shouldCloseOnEscape: true,
+    shouldLockBodyScroll: true,
+    scrollable: true,
+    width: '801px',
+    height: { default: 'auto' },
+    maxHeight: { default: '90vh' },
+  };
+});
 const settingEditFullWidth = computed(() => (
-  isCompact.value && showSetting.value && settingStep.value !== 'list'
+  isCompact.value && showSetting.value && settingStep.value !== CPR_SETTING_STEP.list
 ));
 const showOrdersChrome = computed(() => {
   if (!showSetting.value) return true;
   // Compact list stays on the orders page; the setting opens as a bottom drawer.
-  return isCompact.value && settingStep.value === 'list';
+  return isCompact.value && settingStep.value === CPR_SETTING_STEP.list;
 });
 const orderType = ref('all');
 const statusTab = ref('progress');
@@ -502,13 +528,13 @@ function showNotice(message) {
 }
 
 function openSetting() {
-  settingStep.value = 'list';
+  settingStep.value = CPR_SETTING_STEP.list;
   showSetting.value = true;
 }
 
 function closeSetting() {
   showSetting.value = false;
-  settingStep.value = 'list';
+  settingStep.value = CPR_SETTING_STEP.list;
 }
 
 function closePopup() {

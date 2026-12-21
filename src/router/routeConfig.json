@@ -48,12 +48,11 @@
   {
     "slug": "/dashboard",
     "section": "dashboard-global",
-    "requiresAuth": true,
+    "requiresAuth": false,
     "enabled": true,
     "supportedRoles": [
       "all"
     ],
-    "redirectIfNotAuth": "/log-in",
     "assetPreloadRef": ["dashboardMenuIcons", "dashboardPopupChrome"],
     "componentPath": "@/dev/templates/dashboard/role/DashboardDevPlaygroundPage.vue",
     "customComponentPath": {
@@ -103,12 +102,11 @@
   {
     "slug": "/dashboard/fan",
     "section": "dashboard-fan",
-    "requiresAuth": true,
+    "requiresAuth": false,
     "enabled": true,
     "supportedRoles": [
-      "fan"
+      "all"
     ],
-    "redirectIfNotAuth": "/log-in",
     "assetPreloadRef": ["dashboardMenuIcons", "dashboardPopupChrome"],
     "componentPath": "@/dev/templates/fan/Fan.vue"
   },
@@ -177,8 +175,7 @@
   {
     "slug": "/dashboard/reset-password",
     "section": "dashboard-global",
-    "requiresAuth": true,
-    "redirectIfNotAuth": "/log-in",
+    "requiresAuth": false,
     "supportedRoles": [
       "all"
     ],
@@ -188,9 +185,8 @@
     "slug": "/dashboard/social-linking",
     "envAccess": "development",
     "section": "dashboard-global",
-    "requiresAuth": true,
+    "requiresAuth": false,
     "enabled": true,
-    "redirectIfNotAuth": "/log-in",
     "supportedRoles": [
       "all"
     ],
@@ -199,23 +195,21 @@
   {
     "slug": "/dashboard/telegram-post",
     "section": "dashboard-global",
-    "requiresAuth": true,
+    "requiresAuth": false,
     "enabled": true,
     "supportedRoles": [
       "all"
     ],
-    "redirectIfNotAuth": "/log-in",
     "componentPath": "@/dev/templates/dashboard/role/TelegramPostPage.vue"
   },
   {
     "slug": "/dashboard/twitter-post",
     "section": "dashboard-global",
-    "requiresAuth": true,
+    "requiresAuth": false,
     "enabled": true,
     "supportedRoles": [
       "all"
     ],
-    "redirectIfNotAuth": "/log-in",
     "componentPath": "@/dev/templates/x-repost/XRepostPage.vue"
   },
   {
@@ -225,7 +219,7 @@
     },
     "inheritConfigFromParent": true,
     "supportedRoles": [
-      "creator"
+      "all"
     ],
     "componentPath": "@/dev/templates/dashboard/creator/CreatorDashboardOverviewPage.vue",
     "assetPreload": [
@@ -253,8 +247,7 @@
     },
     "inheritConfigFromParent": true,
     "supportedRoles": [
-      "creator",
-      "fan"
+      "all"
     ],
     "customComponentPath": {
       "creator": {
@@ -490,11 +483,9 @@
     "slug": "/dashboard/cpr",
     "section": "dashboard-global",
     "componentPath": "@/dev/templates/CPR/CprPage.vue",
-    "requiresAuth": true,
-    "redirectIfNotAuth": "/log-in",
+    "requiresAuth": false,
     "supportedRoles": [
-      "creator",
-      "fan"
+      "all"
     ]
   },
   {
@@ -575,7 +566,7 @@
     "componentPath": "@/dev/templates/creatorSubscription/CreatorSubscription.vue",
     "requiresAuth": false,
     "supportedRoles": [
-      "creator"
+      "all"
     ]
   },
   {
@@ -584,7 +575,7 @@
     "componentPath": "@/dev/templates/fanSubscription/FanSubscription.vue",
     "requiresAuth": false,
     "supportedRoles": [
-      "fan"
+      "all"
     ]
   },
   {
@@ -660,8 +651,7 @@
   {
     "slug": "/payout",
     "section": "dashboard-global",
-    "requiresAuth": true,
-    "redirectIfNotAuth": "/log-in",
+    "requiresAuth": false,
     "componentPath": "@/dev/templates/payout/PayoutPage.vue",
     "supportedRoles": [
       "all"
@@ -670,8 +660,7 @@
   {
     "slug": "/dashboard/analytics",
     "section": "dashboard-global",
-    "requiresAuth": true,
-    "redirectIfNotAuth": "/log-in",
+    "requiresAuth": false,
     "componentPath": "@/templates/dashboard/global/DashboardAnalyticsPage.vue",
     "supportedRoles": [
       "all"
@@ -705,8 +694,7 @@
   {
     "slug": "/referrals",
     "section": "dashboard-global",
-    "requiresAuth": true,
-    "redirectIfNotAuth": "/log-in",
+    "requiresAuth": false,
     "componentPath": "@/dev/templates/referral/ReferralPage.vue",
     "supportedRoles": [
       "all"

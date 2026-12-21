@@ -547,7 +547,7 @@
             theme="cprPopupCreateOrder"
             :text="t('customRequest.copy.p076')"
             :left-icon="icons.check"
-            custom-class="!w-max shrink-0 whitespace-nowrap"
+            custom-class="!w-max shrink-0 whitespace-nowrap pointer-events-auto"
             :wrapper-overrides="btnWrappers"
             @click="onPricingConfirm"
           />

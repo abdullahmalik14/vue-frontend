@@ -117,7 +117,7 @@
     v-else
     data-component="cpr-custom-request-setting"
     class="flex min-w-0 flex-col gap-6"
-    :class="compact && isEditForm ? 'w-full px-4' : ''"
+  
   >
     <template v-if="engine.step === CPR_SETTING_STEP.list">
       <button
@@ -172,7 +172,7 @@
     </template>
 
     <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 py-2">
         <button
           type="button"
           class="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-[#667085] outline-none dark:text-[#9e9589]"
@@ -365,7 +365,7 @@
           </div>
         </div>
 
-        <!-- ≥768: inline preview beside / below form -->
+        <!-- ≥lg: inline preview beside the form. Below lg the Preview tab opens the popup. -->
         <CprCustomRequestFormPreview
           v-if="isPreviewInline && !compact"
           class="w-full shrink-0 lg:sticky lg:top-6 lg:w-[531px]"
@@ -374,11 +374,11 @@
         />
       </div>
 
-      <!-- Closed (&lt;768): green Preview tab peeks from screen right (SubscriptionTiers pattern) -->
+      <!-- Closed (&lt;lg): green Preview tab peeks from screen right (SubscriptionTiers pattern) -->
       <Teleport to="body">
         <div
           v-if="isEditForm && !isPreviewInline && !isPreviewPopupOpen"
-          class="cpr-setting-preview-tab fixed top-[50vh] right-[-2.0625rem] z-[10110] -translate-y-1/2 md:hidden"
+          class="cpr-setting-preview-tab fixed top-[50vh] right-[-2.0625rem] z-[10110] -translate-y-1/2 lg:hidden"
           @mousedown.stop
           @click.stop
         >
@@ -407,7 +407,7 @@
       >
         <div class="relative flex h-full min-h-0 w-full flex-col overflow-visible bg-[rgba(34,34,34,0.9)]">
           <div
-            class="cpr-setting-preview-tab absolute top-1/2 right-full z-[2] w-max origin-right -translate-y-1/2 -rotate-90"
+            class="cpr-setting-preview-tab absolute top-1/2 right-full z-[2] w-max origin-right -translate-y-1/2 -rotate-90 max-md:left-0 max-md:right-auto max-md:origin-top-left"
             @mousedown.stop
             @click.stop
           >
@@ -500,15 +500,15 @@ function onSettingDrawerVisibility(open) {
   if (!open) emit('close');
 }
 
-/** ≥768 inline preview; &lt;768 Preview tab + BasePopup drawer (Figma 14:197917 / 14:198022) */
+/** ≥lg (1010) inline preview; below lg Preview tab + BasePopup drawer */
 const isPreviewInline = ref(
-  typeof window !== 'undefined' ? window.innerWidth >= 768 : false,
+  typeof window !== 'undefined' ? window.innerWidth >= 1010 : false,
 );
 const isPreviewPopupOpen = ref(false);
 
 function checkPreviewBreakpoint() {
   if (typeof window === 'undefined') return;
-  isPreviewInline.value = window.innerWidth >= 768;
+  isPreviewInline.value = window.innerWidth >= 1010;
   if (isPreviewInline.value) isPreviewPopupOpen.value = false;
 }
 
@@ -519,7 +519,7 @@ function togglePreviewPopup() {
 const previewPopupConfig = createDashboardSidebarSlideInConfig({
   from: 'right',
   offset: '0px',
-  width: { default: '531px', '<480': '100%' },
+  width: { default: '531px', '<768': '100%' },
   height: '100%',
   shouldShowOverlay: true,
   shouldLockBodyScroll: false,

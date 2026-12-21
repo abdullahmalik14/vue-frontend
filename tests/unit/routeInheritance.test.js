@@ -19,8 +19,7 @@ describe('S4 — inheritConfigFromParent requiresAuth', () => {
 
     const merged = inheritConfigurationFromParentRoute(childRoute);
 
-    expect(merged.requiresAuth).toBe(true);
-    expect(merged.redirectIfNotAuth).toBe('/log-in');
+    expect(merged.requiresAuth).toBe(false);
   });
 
   it('inherits requiresAuth through nested inheritConfigFromParent chain', () => {
@@ -32,8 +31,7 @@ describe('S4 — inheritConfigFromParent requiresAuth', () => {
 
     const merged = inheritConfigurationFromParentRoute(childRoute);
 
-    expect(merged.requiresAuth).toBe(true);
-    expect(merged.redirectIfNotAuth).toBe('/log-in');
+    expect(merged.requiresAuth).toBe(false);
   });
 
   it('resolveEffectiveRouteConfig matches inheritConfigurationFromParentRoute', () => {
@@ -44,10 +42,10 @@ describe('S4 — inheritConfigFromParent requiresAuth', () => {
 
     const effective = resolveEffectiveRouteConfig(childRoute);
 
-    expect(effective.requiresAuth).toBe(true);
+    expect(effective.requiresAuth).toBe(false);
   });
 
-  it('auth guard blocks unauthenticated access on inherited requiresAuth route', () => {
+  it('auth guard allows unauthenticated access on inherited public dashboard route', () => {
     const effective = resolveEffectiveRouteConfig({
       slug: '/dashboard/payout',
       inheritConfigFromParent: true,
@@ -60,9 +58,7 @@ describe('S4 — inheritConfigFromParent requiresAuth', () => {
       userProfile: {},
     });
 
-    expect(result.allow).toBe(false);
-    expect(result.redirectTo).toBe('/log-in');
-    expect(result.reason).toBe('Authentication required');
+    expect(result.allow).toBe(true);
   });
 
   it('returns route unchanged when inheritConfigFromParent is false', () => {

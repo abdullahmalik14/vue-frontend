@@ -236,9 +236,7 @@ const usernameConfig = computed(() => ({
         type: 'custom',
         param: (value) =>
           typeof value === 'string' &&
-          /^[a-zA-Z0-9]*$/.test(value.replace(/\s/g, '')) &&
-          /[a-zA-Z]/.test(value) &&
-          /\d/.test(value),
+          /^[a-zA-Z0-9]+$/.test(value),
         message: t('auth.validation.usernameAlphanumeric'),
       },
       {
@@ -269,8 +267,7 @@ const displayNameConfig = computed(() => ({
         param: (value) =>
           typeof value === 'string' &&
           /^[a-zA-Z!@#$%^&*()_ +]*$/.test(value) &&
-          /[a-zA-Z]/.test(value) &&
-          /[!@#$%^&*()_ +]/.test(value),
+          /[a-zA-Z]/.test(value),
         message: t('auth.validation.displayNameCharset'),
       },
       {

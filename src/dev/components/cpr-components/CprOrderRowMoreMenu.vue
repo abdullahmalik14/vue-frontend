@@ -23,7 +23,8 @@
       @close="menuOpen = false"
     >
       <div
-        class="flex w-full min-w-[224px] flex-col items-start"
+        class="flex w-full flex-col items-start"
+        :class="role === 'fan' ? 'min-w-[217px]' : 'min-w-[284px]'"
         role="menu"
         :aria-label="menuAriaLabel"
       >
@@ -36,7 +37,7 @@
           <button
             type="button"
             role="menuitem"
-            class="flex w-full items-center rounded-[6px] px-2.5 py-[9px] text-left outline-none transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            class="flex w-full items-center rounded-[6px] px-2.5 py-2 text-left outline-none transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             @click="onSelect(item.action)"
           >
             <span class="inline-flex items-center gap-2">
@@ -145,20 +146,21 @@ const triggerRef = ref(null);
 const dropdownRef = ref(null);
 const menuOpen = ref(false);
 
-const dropdownConfig = {
+/** Creator row menu matches the 284px order-type panel. Fan menu is the narrower 217px frame. */
+const dropdownConfig = computed(() => ({
   trigger: 'click',
   align: 'right',
   positionMode: 'below',
   offset: 8,
   /** Anchor is ~24px wide — do not inherit or panel collapses to a thin strip */
-  width: 224,
+  width: props.role === 'fan' ? 217 : 284,
   zIndexBase: 10100,
   closeOnOutsideClick: true,
   style: {
     class:
       'overflow-hidden rounded-[8px] bg-[rgba(255,255,255,0.9)] py-1 shadow-[0px_-2px_2px_rgba(0,0,0,0.1)] backdrop-blur-[12.5px] dark:bg-[rgba(24,26,27,0.9)]',
   },
-};
+}));
 
 function onSelect(action) {
   emit('action', action);
