@@ -231,6 +231,23 @@ const dashboardPrimaryButtonThemes = {
     customClass:
       "group inline-flex h-10 items-center justify-center gap-2.5 bg-black px-2 py-1 text-[#07F468] border-none outline-none cursor-pointer enabled:hover:bg-[#07F468] enabled:hover:text-black disabled:pointer-events-none disabled:cursor-default disabled:bg-transparent disabled:text-gray-400 disabled:opacity-100",
   },
+  /** Fan media playlist — CREATE (green fill, black label, no hard shadow) */
+  fanMediaPlaylistCreate: {
+    variant: "none",
+    leftIconClass: "!w-5 !h-5 object-contain [filter:brightness(0)]",
+    textClass: "text-sm !font-medium !leading-5 !uppercase text-inherit",
+    customClass:
+      "group inline-flex h-10 w-full items-center justify-center gap-2 bg-[#07F468] px-2 py-1 text-black border-none outline-none cursor-pointer enabled:hover:bg-black enabled:hover:text-[#07F468]",
+  },
+  /** Fan media playlist — NEW PLAYLIST (green fill, black label, hard shadow) */
+  fanMediaPlaylistCta: {
+    variant: "none",
+    leftIconClass:
+      "!w-6 !h-6 object-contain [filter:brightness(0)] group-hover:[filter:brightness(0)_saturate(100%)_invert(75%)_sepia(23%)_saturate(7280%)_hue-rotate(93deg)_brightness(109%)_contrast(95%)]",
+    textClass: "text-[18px] !font-medium !leading-7 !uppercase text-inherit",
+    customClass:
+      "group inline-flex h-10 items-center justify-center gap-2.5 bg-[#07F468] px-2 py-1 text-black border-none outline-none cursor-pointer shadow-[4px_4px_0_0_#000] enabled:hover:bg-black enabled:hover:text-[#07F468] enabled:hover:shadow-[4px_4px_0_0_#07F468]",
+  },
   /** ProfileMerchPopup owner — PUBLISH (green / black; reverse hover + black hard shadow) */
   merchPublish: {
     variant: "none",

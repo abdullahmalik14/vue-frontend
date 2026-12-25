@@ -649,6 +649,15 @@
     ]
   },
   {
+    "slug": "/fan-media",
+    "section": "dashboard-global",
+    "componentPath": "@/dev/templates/fan-media/FanMediaPage.vue",
+    "requiresAuth": false,
+    "supportedRoles": [
+      "fan"
+    ]
+  },
+  {
     "slug": "/payout",
     "section": "dashboard-global",
     "requiresAuth": false,

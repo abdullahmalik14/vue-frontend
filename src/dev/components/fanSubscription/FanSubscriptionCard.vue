@@ -4,18 +4,21 @@ import { useI18n } from 'vue-i18n';
 
 defineProps({
   cover: { type: String, required: true },
-  thumbnails: { type: Array, required: true },
+  thumbnails: { type: Array, default: () => [] },
   handle: { type: String, required: true },
   title: { type: String, required: true },
   updated: { type: String, required: true },
   followers: { type: String, required: true },
   likes: { type: String, required: true },
-  subscribers: { type: String, required: true },
+  subscribers: { type: String, default: '' },
   videoCount: { type: [String, Number], required: true },
   imageCount: { type: [String, Number], required: true },
   galleryCount: { type: [String, Number], required: true },
   audioCount: { type: [String, Number], required: true },
-  bio: { type: String, required: true },
+  bio: { type: String, default: '' },
+  /** compact = Your Media creator tile. Default keeps the subscription card. */
+  variant: { type: String, default: 'full' },
+  coverStyle: { type: Object, default: null },
 });
 
 const emit = defineEmits(['unsubscribe', 'history']);
@@ -73,10 +76,70 @@ const videoIcon = '/dev/cdn/fan-subscription/icon-video.svg';
 const imageIcon = '/dev/cdn/fan-subscription/icon-image.svg';
 const galleryIcon = '/dev/cdn/fan-subscription/icon-gallery.svg';
 const audioIcon = '/dev/cdn/fan-subscription/icon-audio.svg';
+const eyeIcon = '/dev/cdn/remote/e8ad1d45f4-eye.webp';
+const heartIcon = '/dev/cdn/remote/1cd41f19b8-heart.webp';
 </script>
 
 <template>
-  <article ref="cardRoot" class="relative flex h-[486px] w-full flex-col overflow-hidden">
+  <article
+    v-if="variant === 'compact'"
+    class="relative flex h-[273px] w-full flex-col overflow-hidden"
+  >
+    <img
+      :src="cover"
+      :alt="title"
+      class="pointer-events-none absolute"
+      :class="coverStyle ? 'max-w-none' : 'inset-0 h-full w-full object-cover'"
+      :style="coverStyle || undefined"
+    />
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[36%] bg-[linear-gradient(180deg,rgba(0,0,0,0.9)_-28.826%,rgba(0,0,0,0)_35.587%)]"></div>
+    <div class="absolute left-2 top-2 z-[1] flex items-center gap-1 drop-shadow-[0_0_5px_rgba(0,0,0,0.75)]">
+      <img :src="dotIcon" alt="" class="h-2 w-2" />
+      <p class="whitespace-nowrap text-[12px] font-normal leading-[18px] text-white">
+        {{ updated }}
+      </p>
+    </div>
+    <div
+      class="relative z-[1] mt-auto flex h-[162px] w-full flex-col justify-end gap-1 bg-[#000000b3] px-3 pb-3 backdrop-blur-[50px] [clip-path:polygon(0_0,100%_62px,100%_100%,0_100%)]"
+    >
+        <div class="flex items-center gap-2 text-white drop-shadow-[0_0_3px_#000]">
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/user.svg" alt="" class="h-4 w-4" />
+            <span class="text-[12px] leading-[18px]">{{ followers }}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/heart.svg" alt="" class="h-4 w-4 brightness-0 invert" />
+            <span class="text-[12px] leading-[18px]">{{ likes }}</span>
+          </span>
+        </div>
+        <p class="line-clamp-2 text-[14px] font-semibold leading-5 text-white">
+          {{ title }}
+        </p>
+        <p class="w-[94px] truncate text-[12px] font-medium leading-[18px] text-white">
+          {{ handle }}
+        </p>
+        <div class="flex items-center gap-1 pt-1">
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/playlist-play.svg" :alt="t('fanSubscription.card.videos')" class="h-4 w-4" />
+            <span class="text-[12px] leading-normal tracking-[0.06px] text-[#EAECF0]">{{ videoCount }}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/playlist-image.svg" :alt="t('fanSubscription.card.photos')" class="h-4 w-4" />
+            <span class="text-[12px] leading-normal tracking-[0.06px] text-[#EAECF0]">{{ imageCount }}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/playlist-gallery.svg" :alt="t('fanSubscription.card.gallery')" class="h-4 w-4" />
+            <span class="text-[12px] leading-normal tracking-[0.06px] text-[#EAECF0]">{{ galleryCount }}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            <img src="/dev/cdn/fan-media/playlist-audio.svg" :alt="t('fanSubscription.card.audio')" class="h-4 w-4" />
+            <span class="text-[12px] leading-normal tracking-[0.06px] text-[#EAECF0]">{{ audioCount }}</span>
+          </span>
+        </div>
+    </div>
+  </article>
+
+  <article v-else ref="cardRoot" class="relative flex h-[486px] w-full flex-col overflow-hidden">
     <img
       :src="cover"
       :alt="title"

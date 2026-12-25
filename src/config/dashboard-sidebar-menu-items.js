@@ -75,7 +75,18 @@ export const dashboardSidebarMenuItems = [
     iconAssetFlag: "dashboard.menu.media", // Asset flag instead of hardcoded URL
     route: "/mediaUploader",
     submenuItems: [],
-    isEnabled: true
+    isEnabled: true,
+    excludeRoles: ['fan']
+  },
+  {
+    menuItemId: 401,
+    fallbackLabel: "Media",
+    translationKey: "dashboard.menu.media",
+    iconAssetFlag: "dashboard.menu.media",
+    route: "/fan-media",
+    submenuItems: [],
+    isEnabled: true,
+    roles: ['fan']
   },
   {
     menuItemId: 5,

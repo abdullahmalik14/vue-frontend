@@ -3067,6 +3067,62 @@
       "verified": "Đã xác minh"
     }
   },
+  "fanMedia": {
+    "title": "Your Media",
+    "searchPlaceholder": "Search...",
+    "searchAlt": "Search media",
+    "filterButton": "Filter",
+    "empty": "Explore and enrich your library!",
+    "recommended": "Recommended for you",
+    "topCreators": "Top Creators",
+    "viewAll": "View All",
+    "bestseller": "Bestseller",
+    "discount": "10% OFF",
+    "badge": {
+      "video": "Video",
+      "gallery": "Gallery",
+      "audio": "Audio"
+    },
+    "tabs": {
+      "recent": "Recently Updated",
+      "creators": "Creators",
+      "videos": "Videos",
+      "images": "Images",
+      "audios": "Audios",
+      "playlist": "Playlist",
+      "liked": "Liked Media"
+    },
+    "filter": {
+      "title": "Filter",
+      "close": "Close filter",
+      "sortBy": "Sort by",
+      "lastUpload": "Last Upload",
+      "mostPopular": "Most Popular",
+      "videoDuration": "Video Duration",
+      "audioDuration": "Audio Duration",
+      "gallerySize": "Gallery size",
+      "creators": "Creators",
+      "tags": "Tags",
+      "selectAll": "Select All",
+      "selectedCount": "{count} Selected",
+      "reset": "Reset Filter",
+      "apply": "Apply"
+    },
+    "playlist": {
+      "new": "New Playlist",
+      "newTitle": "New Playlist",
+      "untitled": "Untitled Playlist",
+      "public": "Public Playlist",
+      "create": "Create"
+    },
+    "demo": {
+      "creatorTitle": "Princess Carrot Pop Gymroom",
+      "creatorName": "Princess Carrot Pop",
+      "creatorHandle": "{'@'}heyjenny1234",
+      "mediaTitle": "Record breaking fried chicken eating! Watch me break world’s record! Watch now!",
+      "playlistTitle": "Outdoor nice views"
+    }
+  },
   "plan": {
     "page": {
       "titleNewTier": "Gói mới",

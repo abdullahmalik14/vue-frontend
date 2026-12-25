@@ -8,7 +8,7 @@
     <div class="video-container cursor-pointer w-full transition-all duration-300 ease-out" :class="[
       variant === 'latest' ? 'relative aspect-video rounded-t max-h-[9.9rem] sm:max-h-[unset] overflow-hidden' : '',
       variant === 'resume' ? 'relative aspect-video w-[25.75rem] overflow-hidden' : '',
-      variant === 'purchased' || variant === 'default' ? 'relative aspect-video overflow-hidden rounded-sm' : '',
+      variant === 'purchased' || variant === 'default' ? (libraryLayout ? 'relative h-[177px] overflow-hidden rounded-sm' : 'relative aspect-video overflow-hidden rounded-sm') : '',
       variant === 'grid' ? 'group/image relative aspect-video overflow-visible origin-center transition-transform duration-300 ease-out hover:scale-125 hover:z-10 hover:shadow-xl after:content-[\'\'] after:absolute after:inset-0 after:w-full after:h-full after:rounded-none after:bg-[linear-gradient(180deg,rgba(0,0,0,0.6)_-24.72%,rgba(0,0,0,0)_41.92%,rgba(0,0,0,0.6)_108.57%)] after:z-[-1] after:pointer-events-none' : ''
     ]" @mouseenter="playVideo" @mouseleave="pauseVideo">
       <div v-if="variant === 'latest'"
@@ -59,22 +59,35 @@
         </div>
 
         <div v-else
-          class="flex justify-center items-center gap-[0.188rem] px-1 py-0.5 rounded bg-[#18223080] drop-shadow-[0_0_20px_rgba(0,0,0,0.25)]">
-          <img v-if="defaultTypeIconUrl" :src="defaultTypeIconUrl" alt="" class="w-4 h-4" />
-          <span v-if="overlayDuration" class="text-xs text-[#FFFFFF] leading-[1rem] tracking-[0.008rem]">{{ overlayDuration }}</span>
+          class="flex justify-center items-center gap-[0.188rem] px-1 py-0.5 rounded"
+          :class="libraryLayout
+            ? 'drop-shadow-[0px_0px_2.5px_#000]'
+            : 'bg-[#18223080] drop-shadow-[0_0_20px_rgba(0,0,0,0.25)]'">
+          <template v-if="libraryLayout">
+            <span class="text-xs font-normal text-[#FFFFFF] leading-[1rem] tracking-[0.008rem]">{{ libraryTypeLabel }}</span>
+            <img v-if="libraryBadgeIcon" :src="libraryBadgeIcon" alt="" class="w-4 h-4" />
+          </template>
+          <template v-else>
+            <img v-if="defaultTypeIconUrl" :src="defaultTypeIconUrl" alt="" class="w-4 h-4" :class="media.type === 'audio' ? 'brightness-0 invert' : ''" />
+            <span v-if="overlayDuration" class="text-xs text-[#FFFFFF] leading-[1rem] tracking-[0.008rem]">{{ overlayDuration }}</span>
+          </template>
         </div>
 
-        <div class="flex items-center gap-[0.813rem] px-1 py-0.5 rounded bg-[#18223080]">
+        <div
+          v-if="!libraryLayout || overlayDuration"
+          class="flex items-center gap-[0.813rem] px-1 py-0.5 rounded bg-[#18223080]"
+        >
           <span class="flex justify-center items-center gap-[0.1875rem]">
-            <span class="text-xs leading-normal font-medium text-[#FFFFFF] tracking-[0.0075rem]">{{ media.timeAgo }}</span>
+            <img v-if="libraryLayout" src="/dev/cdn/fan-media/clock.svg" alt="" class="h-3 w-3" />
+            <span class="text-xs leading-normal text-[#FFFFFF] tracking-[0.0075rem]" :class="libraryLayout ? 'font-normal' : 'font-medium'">{{ libraryLayout ? overlayDuration : media.timeAgo }}</span>
           </span>
 
-          <span class="flex justify-center items-center gap-[0.1875rem]">
+          <span v-if="overlayStats" class="flex justify-center items-center gap-[0.1875rem]">
             <img v-if="heartIconUrl" :src="heartIconUrl" alt="" class="w-[0.75rem] [filter:brightness(0)_invert(1)]" />
             <span class="text-xs leading-normal font-medium text-[#FFFFFF] tracking-[0.0075rem]">{{ media.likes }}</span>
           </span>
 
-          <span class="flex justify-center items-center gap-[0.1875rem]">
+          <span v-if="overlayStats" class="flex justify-center items-center gap-[0.1875rem]">
             <img v-if="eyeIconUrl" :src="eyeIconUrl" alt="" class="w-[0.75rem] [filter:brightness(0)_invert(1)]" />
             <span class="text-xs leading-normal font-medium text-[#FFFFFF] tracking-[0.0075rem]">{{ media.views }}</span>
           </span>
@@ -94,14 +107,31 @@
         >{{ libraryStatusLabel }}</span>
       </div>
 
-      <template v-if="variant === 'resume' || variant === 'purchased'">
-        <div class="flex justify-center items-center absolute top-0 left-0 w-full h-full overflow-hidden z-[10]">
+      <template v-if="libraryLayout || variant === 'resume' || variant === 'purchased' || showCenterIcon">
+        <div
+          v-if="libraryLayout ? showCenterIcon : true"
+          class="flex justify-center items-center absolute top-0 left-0 w-full h-full overflow-hidden z-[10] pointer-events-none"
+        >
           <div class="flex justify-center items-center bg-black/10 rounded-full backdrop-blur-[5px] w-20 h-20">
-            <img v-if="playIconUrl" :src="playIconUrl" alt=""
-              class="w-9 h-9 opacity-60 filter brightness-0 saturate-100 invert-[68%] sepia-[3%] hue-rotate-[317deg] contrast-[101%]" />
+            <img v-if="libraryLayout ? libraryCenterIcon : centerIconUrl" :src="libraryLayout ? libraryCenterIcon : centerIconUrl" alt=""
+              :class="libraryLayout
+                ? 'h-[38px] w-[38px]'
+                : 'w-9 h-9 opacity-60 filter brightness-0 saturate-100 invert-[68%] sepia-[3%] hue-rotate-[317deg] contrast-[101%]'" />
           </div>
         </div>
-        <div class="absolute bottom-0 right-0 z-[20]">
+        <div v-if="libraryLayout && (buyLabel || actionLabel)" class="absolute bottom-0 left-0 z-[20] flex">
+          <span v-if="buyLabel"
+            class="flex items-center justify-center px-2.5 py-1 backdrop-blur-[20px]"
+            :style="{ backgroundColor: buyBgColor }">
+            <span class="text-xs leading-[18px] text-white" :class="libraryLayout ? 'font-normal' : 'font-medium'">{{ buyLabel }}</span>
+          </span>
+          <span v-if="actionLabel"
+            class="flex items-center justify-center px-[0.4rem] backdrop-blur-[20px]"
+            :style="{ backgroundColor: actionBgColor }">
+            <span class="font-medium text-black" :class="libraryLayout ? 'text-xs leading-[18px]' : 'text-[0.58rem] leading-[.875rem]'">{{ actionLabel }}</span>
+          </span>
+        </div>
+        <div v-if="!hideSiteLogo && (variant === 'resume' || variant === 'purchased')" class="absolute bottom-0 right-0 z-[20]">
           <img v-if="siteLogoUrl" :src="siteLogoUrl" alt=""
             class="flex w-16 h-16 pointer-events-none filter brightness-0 saturate-100 invert-[100%] sepia-[11%] hue-rotate-[341deg] contrast-[95%]" />
         </div>
@@ -165,7 +195,7 @@
           <span class="text-[0.58rem] font-medium flex-grow line-clamp-1 text-white">{{ media.title }}</span>
         </div>
 
-        <div class="absolute bottom-0 right-0 z-20">
+        <div v-if="!hideSiteLogo" class="absolute bottom-0 right-0 z-20">
           <img v-if="siteLogoUrl" :src="siteLogoUrl" alt=""
             class="flex w-16 h-16 pointer-events-none [filter:brightness(0)_saturate(100%)_invert(100%)_sepia(11%)_saturate(3489%)_hue-rotate(341deg)_brightness(93%)_contrast(95%)]" />
         </div>
@@ -177,16 +207,20 @@
       <div class="flex items-start gap-1">
         <div class="min-w-0 flex-grow">
           <span
-            class="text-sm font-semibold break-all [overflow-wrap:anywhere]"
+            class="text-sm"
             :style="{ color: titleColor }"
-            :class="variant === 'purchased' ? 'font-medium line-clamp-1' : 'line-clamp-2'"
+            :class="[
+              libraryLayout ? 'font-medium' : 'font-semibold break-all [overflow-wrap:anywhere]',
+              variant === 'purchased' && !libraryLayout ? 'font-medium line-clamp-1' : 'line-clamp-2',
+            ]"
           >
             {{ media.title }}
           </span>
         </div>
         <div class="relative shrink-0">
           <div ref="menuAnchor" tabindex="0" :class="menuTriggerClass" @click="onMenuTriggerClick">
-            <img v-if="menuTriggerIconUrl" :src="menuTriggerIconUrl" alt="" :class="menuTriggerIconClass" />
+            <img v-if="libraryLayout" src="/dev/cdn/fan-media/dots-vertical.svg" alt="" class="h-6 w-6" />
+            <img v-else-if="menuTriggerIconUrl" :src="menuTriggerIconUrl" alt="" :class="menuTriggerIconClass" />
           </div>
           <DropdownMenu
             v-if="menuAnchor && !isMobileViewport"
@@ -380,11 +414,11 @@
             </a>
             <div class="flex items-start gap-3 flex-grow">
               <div class="flex items-center gap-1">
-                <img v-if="eyeIconUrl" :src="eyeIconUrl" alt="" class="w-[0.875rem]" />
+                <img v-if="libraryLayout || eyeIconUrl" :src="libraryLayout ? '/dev/cdn/fan-media/eye.svg' : eyeIconUrl" alt="" class="w-[0.875rem]" />
                 <span class="text-xs leading-normal text-[#667085]">{{ media.views }}</span>
               </div>
               <div class="flex items-center gap-1 cursor-pointer">
-                <img v-if="heartIconUrl" :src="heartIconUrl" alt="" class="w-[0.875rem]" />
+                <img v-if="libraryLayout || heartIconUrl" :src="libraryLayout ? '/dev/cdn/fan-media/heart.svg' : heartIconUrl" alt="" class="w-[0.875rem]" />
                 <span class="text-xs leading-normal text-[#667085]">{{ media.likes }}</span>
               </div>
             </div>
@@ -489,6 +523,25 @@ const props = defineProps({
     type: Boolean,
     default: true
   },
+  /** Fan library cards: center type icon on the existing blur circle. Off by default. */
+  showCenterIcon: {
+    type: Boolean,
+    default: false
+  },
+  hideSiteLogo: {
+    type: Boolean,
+    default: false
+  },
+  /** When false, thumbnail overlay keeps the time and hides likes/views. */
+  overlayStats: {
+    type: Boolean,
+    default: true
+  },
+  /** Your Media library card: type label, clock duration, two-line title. Off by default. */
+  libraryLayout: {
+    type: Boolean,
+    default: false
+  },
   subscriptionTiers: {
     type: Array,
     default: () => []
@@ -506,6 +559,7 @@ const { url: uploadIconUrl } = useAssetUrl('icon.media.upload');
 const { url: reviewingIconUrl } = useAssetUrl('mediaUploader.icon.reviewing');
 const { url: draftIconUrl } = useAssetUrl('mediaUploader.icon.draft');
 const { url: playIconUrl } = useAssetUrl('icon.media.play');
+const { url: audioIconUrl } = useAssetUrl('mediaUploader.icon.filterAudio');
 const { url: siteLogoUrl } = useAssetUrl('icon.media.siteLogo');
 const { url: verifiedIconUrl } = useAssetUrl('icon.media.verified');
 const { url: threeDotsUrl } = useAssetUrl('icon.media.threeDots');
@@ -570,13 +624,39 @@ const pauseVideo = () => {
 };
 
 const mediaTypeIcon = computed(() => {
+  if (props.media.type === 'audio') return audioIconUrl.value;
   if (props.media.type === 'video' || !props.media.type) return videoIconUrl.value;
   return imageIconUrl.value;
 });
 
 const defaultTypeIconUrl = computed(() => {
+  if (props.media.type === 'audio') return audioIconUrl.value;
   if (props.media.type === 'video' || !props.media.type) return videoIconUrl.value;
   return imageIconUrl.value;
+});
+
+const centerIconUrl = computed(() => {
+  if (!props.showCenterIcon) return playIconUrl.value;
+  if (props.media.type === 'audio') return audioIconUrl.value;
+  if (props.media.type === 'video' || !props.media.type) return playIconUrl.value;
+  return imageIconUrl.value;
+});
+
+const libraryTypeLabel = computed(() => {
+  if (props.media?.type === 'audio') return t('fanMedia.badge.audio');
+  if (props.media?.type === 'gallery' || props.media?.type === 'image') return t('fanMedia.badge.gallery');
+  return t('fanMedia.badge.video');
+});
+
+const libraryBadgeIcon = computed(() => {
+  if (props.media?.type === 'audio') return '/dev/cdn/fan-media/audio-badge.svg';
+  if (props.media?.type === 'gallery' || props.media?.type === 'image') return '/dev/cdn/fan-media/gallery-badge.svg';
+  return '/dev/cdn/fan-media/play-square.svg';
+});
+
+const libraryCenterIcon = computed(() => {
+  if (props.media?.type === 'gallery' || props.media?.type === 'image') return '/dev/cdn/fan-media/gallery-center.svg';
+  return '/dev/cdn/fan-media/play.svg';
 });
 
 const detectedDuration = ref('');

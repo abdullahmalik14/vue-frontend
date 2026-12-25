@@ -72,6 +72,13 @@ const radioThemes = {
     labelClass:
       "radio-label relative flex w-full cursor-pointer items-center pr-8 text-sm font-medium leading-5 text-[#344054] dark:text-[#dbd8d3]",
   },
+  /** Your Media filter — gray ring, solid pink when selected, pinned to the row end. */
+  fanMediaFilter: {
+    wrapper1Class: "w-full",
+    wrapper2Class: "flex w-full items-center",
+    labelClass:
+      "radio-label relative flex w-full cursor-pointer items-center pr-8 py-2.5 text-[12px] font-medium leading-[18px] text-[#667085]",
+  },
 };
 
 const props = defineProps({
@@ -240,6 +247,24 @@ const resolvedAttrs = computed(() =>
 }
 .radio-label[data-radio-theme="cprFilter"]::after,
 .peer:checked + .radio-label[data-radio-theme="cprFilter"]::after {
+  display: none;
+}
+
+/* fanMediaFilter — gray ring, solid pink when selected */
+.radio-label[data-radio-theme="fanMediaFilter"]::before {
+  left: auto;
+  right: 0;
+  width: 1rem;
+  height: 1rem;
+  border-color: #d0d5dd;
+  background-color: #eaecf0;
+}
+.peer:checked + .radio-label[data-radio-theme="fanMediaFilter"]::before {
+  border-color: #fff;
+  background-color: #ff0066;
+}
+.radio-label[data-radio-theme="fanMediaFilter"]::after,
+.peer:checked + .radio-label[data-radio-theme="fanMediaFilter"]::after {
   display: none;
 }
 </style>
